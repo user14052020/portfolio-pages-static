@@ -12,7 +12,7 @@ vm.runInContext(source.replace("import { ICONS } from './shifts-icons.js';",icon
   .replace("import './crm-agents.js?v=2';", '')
   .replace("import { renderPreview, stopPreviewLoading } from './preview-styles.js?v=2';", 'const renderPreview = (root, urls, markup) => { root.innerHTML = markup; }; const stopPreviewLoading = () => {};')
   .replace("import { projectHeading, projectSummary, DIAGRAM_STYLESHEET } from './project-diagram.js?v=3';", require('./project-diagram-fixture.cjs'))
-  .replace("new URL('./shifts-crm.css', import.meta.url).href","'shifts-crm.css'")+'\nthis.Preview=ShiftsCrmPreview; this.matching=matching; this.csvCell=csvCell; this.esc=esc;',context);
+  .replaceAll('import.meta.url',"'https://example.com/project-previews/shifts-crm.js'")+'\nthis.Preview=ShiftsCrmPreview; this.matching=matching; this.csvCell=csvCell; this.esc=esc;',context);
 const preview = new context.Preview();
 const attrs={locale:'ru'};
 preview.getAttribute=key=>attrs[key] || null;
@@ -90,9 +90,13 @@ assert.equal(preview.elapsed,elapsed,'Paused playback does not advance');
 assert.ok(!/\bfetch\s*\(|XMLHttpRequest|<iframe|localStorage/.test(source));
 assert.ok(source.includes('disconnectedCallback()'));
 assert.ok(read('project-previews/shifts-crm.css').includes('prefers-reduced-motion'));
+const hover=read('project-previews/shifts-crm.css').match(/\.demo-link:hover, \.demo-link:focus-visible \{([^}]+)\}/)[1];
+assert.ok(hover.includes('background: var(--project-accent, #075b48)'),'Demo CTA keeps its project accent on hover and keyboard focus');
+assert.ok(hover.includes('color: var(--project-accent-ink, #fff)'));
+assert.ok(source.includes("shifts-crm.css?v=1"),'Invalidate the old pale hover stylesheet');
 for(const file of ['index.html','404.html']) {
   const html=read(file);
-  assert.ok(html.includes('src="/project-previews/shifts-crm.js?v=8"'));
+  assert.ok(html.includes('src="/project-previews/shifts-crm.js?v=9"'));
   const chunks=[...new Set(html.match(/app\/page-[a-f0-9]+\.js/g))];
   assert.equal(chunks.length,1);
   const chunk=read('_next/static/chunks/'+chunks[0]);

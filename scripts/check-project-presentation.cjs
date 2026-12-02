@@ -27,7 +27,7 @@ for (const [slug, [background, ink, accent, accentInk]] of Object.entries(palett
 }
 for (const file of ['index.html', '404.html']) {
   const html = read(file);
-  assert.ok(html.includes('project-presentation.css?v=5'));
+  assert.ok(html.includes('project-presentation.css?v=6'));
   assert.ok(html.includes('class="portfolio-shell w-full py-7"'));
   assert.ok(html.includes('class="portfolio-projects py-6"'));
   const bands = [...html.matchAll(/<section class="project-band[^"\n]*" data-project="([^"]*)" style="([^"]*)"/g)];
@@ -42,4 +42,4 @@ for (const file of ['project-presentation.css', 'project-diagram.css']) {
 }
 assert.ok(read('project-previews/project-diagram.css').includes('--diagram-line: var(--project-divider)'));
 assert.ok(read('project-previews/project-diagram.js').includes('project-diagram.css?v=3'));
-console.log('14 unique accessible palettes, full-width layout, SSR parity, and cache versions passed.');
+console.log(`${projects.length} unique accessible palettes, full-width layout, SSR parity, and cache versions passed.`);

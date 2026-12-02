@@ -176,7 +176,7 @@ input::placeholder { color: #a1b0a5; }
 .case-copy summary svg { width: 12px; height: 12px; }
 .case-copy details p { margin-top: 10px; font-size: 13px; }
 .demo-link { display: flex; align-items: center; gap: 9px; padding: 10px 15px; border: 1px solid #acc8b4; border-radius: 5px; background: #f8fcf7; color: #4e795c; font-size: 12px; white-space: nowrap; text-decoration: none; }
-.demo-link:hover { background: #edf7ed; border-color: #85aa90; }
+.demo-link:hover, .demo-link:focus-visible { background: var(--project-accent, #075b48); border-color: transparent; color: var(--project-accent-ink, #fff); }
 .demo-link svg { width: 13px; height: 13px; }
 @keyframes leave-fill { from { opacity: .2; } to { opacity: 1; } }
 @container shifts (max-width: 900px) {

@@ -253,7 +253,7 @@ explicit confirmation. The examples never contact an AI service or send reports.
 
 Both projects list Ollama, Qwen3 and Open WebUI. Keep `crm-agents.js` and
 `crm-agents.css` synchronized with the canonical frontend assets. The two parent
-modules use version 8; the shared module and stylesheet use version 2.
+modules use versions 8 (Dental) and 9 (HorecaVent); the shared module and stylesheet use version 2.
 Descriptions and technology lists must match the JSON APIs, detail pages and
 the initial React Flight payload. `node scripts/check-crm-agents-preview.cjs`
 checks both workflows, resume behavior, manual approval, localization and parity.
@@ -264,3 +264,19 @@ production-stage instructions; HorecaVent uses task and site context.
 HorecaVent also illustrates a file server organized by site: workers, managers
 and clients see only materials associated with their own sites and scope.
 The role selector filters fictional local materials; it is not a real access API.
+
+## Trading Robot / Windows
+
+`trading-robot` is the second project in the upper software carousel, after
+Dental CRM and before Calls / LLM. It presents the ongoing C#/.NET 10/WPF/SQLite
+project with Finam gRPC and Alfa PRO WebSocket adapters. Four animated scenes
+show broker adapters, a limit-order grid, confirmed fills/cancellation/rebuilding,
+and state reconciliation with manual-pause priority. Values and accounts are
+fictional; the preview has no broker connection or trading side effects.
+No executable, private source, real account history or credentials are published.
+
+Keep `trading-robot.js`, `trading-robot.css`, `trading-host.css`, the React wrapper
+and the canonical palette synchronized. The preview imports diagram helper
+version 4; existing imports remain compatible with version 3. Shared
+presentation CSS uses version 6 to retain full-width layout for the new element.
+Run `node scripts/check-trading-preview.cjs` with the other preview checks.

@@ -1,0 +1,2 @@
+article:has(trading-robot-preview)>div { width:100%; }
+trading-robot-preview { display:block; min-width:0; }
