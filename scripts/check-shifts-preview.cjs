@@ -11,7 +11,7 @@ const context = vm.createContext({ HTMLElement:class { attachShadow() {} set rol
 vm.runInContext(source.replace("import { ICONS } from './shifts-icons.js';",icons.replace('export const ICONS','const ICONS'))
   .replace("import './crm-agents.js?v=2';", '')
   .replace("import { renderPreview, stopPreviewLoading } from './preview-styles.js?v=2';", 'const renderPreview = (root, urls, markup) => { root.innerHTML = markup; }; const stopPreviewLoading = () => {};')
-  .replace("import { projectHeading, projectSummary, DIAGRAM_STYLESHEET } from './project-diagram.js?v=3';", require('./project-diagram-fixture.cjs'))
+  .replace("import { projectHeading, projectSummary, DIAGRAM_STYLESHEET } from './project-diagram.js?v=5';", require('./project-diagram-fixture.cjs'))
   .replaceAll('import.meta.url',"'https://example.com/project-previews/shifts-crm.js'")+'\nthis.Preview=ShiftsCrmPreview; this.matching=matching; this.csvCell=csvCell; this.esc=esc;',context);
 const preview = new context.Preview();
 const attrs={locale:'ru'};
@@ -41,8 +41,10 @@ assert.ok(preview.vacations().includes('calendar-day leave'));
 assert.ok(preview.archive().includes('data-open-year="2025"'));
 assert.ok(preview.audit().includes('change-grid'));
 const story = preview.projectStory();
-assert.equal((story.match(/data-story-step=/g) || []).length,4);
-assert.equal((story.match(/class="story-connector"/g) || []).length,3);
+assert.equal((story.match(/data-story-step=/g) || []).length,5);
+assert.equal((story.match(/class="story-connector"/g) || []).length,4);
+assert.ok(story.indexOf('ИИ-агенты')>story.indexOf('Потребность'));
+assert.ok(story.indexOf('ИИ-агенты')<story.indexOf('Решение'));
 assert.ok(story.includes('Google Таблицы'));
 assert.ok(story.includes('Доступ каждому'));
 assert.ok(story.includes('К своим работам и пояснениям'));
@@ -56,7 +58,8 @@ assert.ok(/class="preview">\s*<div class="case-intro">/.test(preview.shadowRoot.
 assert.equal((preview.shadowRoot.innerHTML.match(/class="case-intro"/g)||[]).length,1);
 assert.ok(preview.shadowRoot.innerHTML.indexOf('href="https://shifts.maharram.ru/"') < preview.shadowRoot.innerHTML.indexOf('class="project-story"'), 'Demo actions precede the diagram');
 assert.ok(preview.shadowRoot.innerHTML.indexOf('class="project-story"') < preview.shadowRoot.innerHTML.indexOf('class="app-window"'));
-assert.ok(preview.shadowRoot.innerHTML.includes('<crm-agent-workflow project="horecavent" locale="ru">'));
+assert.ok(!preview.shadowRoot.innerHTML.includes('<crm-agent-workflow'),'HorecaVent agents only mount on their own stage');
+assert.ok(preview.agentSlide().includes('<crm-agent-workflow project="horecavent" locale="ru">'));
 assert.ok(preview.shadowRoot.innerHTML.includes('&lt;script&gt;'));
 assert.ok(!preview.shadowRoot.innerHTML.includes('<script>alert'));
 assert.ok(preview.shadowRoot.innerHTML.includes('<details><summary class="project-details-summary">'));
@@ -96,7 +99,7 @@ assert.ok(hover.includes('color: var(--project-accent-ink, #fff)'));
 assert.ok(source.includes("shifts-crm.css?v=1"),'Invalidate the old pale hover stylesheet');
 for(const file of ['index.html','404.html']) {
   const html=read(file);
-  assert.ok(html.includes('src="/project-previews/shifts-crm.js?v=9"'));
+  assert.ok(html.includes('src="/project-previews/shifts-crm.js?v=10"'));
   const chunks=[...new Set(html.match(/app\/page-[a-f0-9]+\.js/g))];
   assert.equal(chunks.length,1);
   const chunk=read('_next/static/chunks/'+chunks[0]);

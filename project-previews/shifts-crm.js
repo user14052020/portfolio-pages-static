@@ -1,9 +1,10 @@
 import { ICONS } from './shifts-icons.js';
 import './crm-agents.js?v=2';
 import { renderPreview, stopPreviewLoading } from './preview-styles.js?v=2';
-import { projectHeading, projectSummary, DIAGRAM_STYLESHEET } from './project-diagram.js?v=3';
+import { projectHeading, projectSummary, DIAGRAM_STYLESHEET } from './project-diagram.js?v=5';
 
 const STYLESHEET = new URL('./shifts-crm.css?v=1', import.meta.url).href;
+const STAGES_STYLESHEET = new URL('./crm-stages.css?v=1', import.meta.url).href;
 const STEP_MS = 6500;
 const PAGES = [
   ['schedule', 'График бригады', 'Crew schedule', 'calendar'],
@@ -53,6 +54,7 @@ class ShiftsCrmPreview extends HTMLElement {
     this.running = false;
     this.requestedPlay = false;
     this.extraLeave = false;
+    this.storyStage = 0;
     this.tick = this.tick.bind(this);
   }
 
@@ -70,6 +72,10 @@ class ShiftsCrmPreview extends HTMLElement {
     this.requestedPlay = !this.motion.matches;
     this.shadowRoot.addEventListener('click', event => this.onClick(event), options);
     this.shadowRoot.addEventListener('keydown', event => this.onKey(event), options);
+    this.shadowRoot.addEventListener('pointerover', event => {
+      const step = event.target.closest('button[data-story]');
+      if (step && event.pointerType !== 'touch' && !step.contains(event.relatedTarget) && Number(step.dataset.story) !== this.storyStage) this.selectStory(Number(step.dataset.story));
+    }, options);
     this.shadowRoot.addEventListener('input', event => {
       if (event.target.matches('[data-filter]')) { this.setPlaying(false); this.filterRows(event.target); }
     }, options);
@@ -119,32 +125,65 @@ class ShiftsCrmPreview extends HTMLElement {
   }
 
   render() {
+    const storyScroll = this.shadowRoot?.querySelector?.('.project-story')?.scrollLeft || 0;
     const description = (this.getAttribute('description') || '').trim().split(/\n\s*\n/);
-    renderPreview(this.shadowRoot, [STYLESHEET, DIAGRAM_STYLESHEET], `<div class="preview">
+    renderPreview(this.shadowRoot, [STYLESHEET, STAGES_STYLESHEET, DIAGRAM_STYLESHEET], `<div class="preview">
       <div class="case-intro"><div class="case-copy">${description[0] ? `<details>${projectSummary(this.english)}<p>${esc(description.join('\n\n'))}</p></details>` : ''}</div><a class="demo-link" href="${esc(this.demoUrl())}" target="_blank" rel="noopener noreferrer">${this.text('Перейти к демо', 'Open demo')}${icon('external')}</a></div>
-      ${projectHeading('shifts', this.english)}
+      ${projectHeading('shifts', this.english, 5)}
       ${this.projectStory()}
-      <crm-agent-workflow project="horecavent" locale="${this.english ? 'en' : 'ru'}"></crm-agent-workflow>
-      <section class="app-window" aria-label="${this.text('График: интерактивный макет CRM', 'Schedule: interactive CRM preview')}">
+      <div class="workflow-stage" id="shifts-stage-panel" role="region">
+      <div class="agent-slide" data-agent-slide hidden></div>
+      <section class="app-window" data-crm-slide aria-label="${this.text('График: интерактивный макет CRM', 'Schedule: interactive CRM preview')}">
         <header class="app-header"><strong class="brand">${icon('calendar')}${this.text('график', 'schedule')}</strong><span class="app-caption">${this.text('Учет работы бригад', 'Crew scheduling')}</span><span class="demo-badge">DEMO</span><label class="role-select">${icon('user')}<select data-role aria-label="${this.text('Роль пользователя', 'User role')}"><option value="manager"${this.accessRole === 'manager' ? ' selected' : ''}>${this.text('Менеджер', 'Manager')}</option><option value="employee"${this.accessRole === 'employee' ? ' selected' : ''}>${this.text('Сотрудник · Игорь В', 'Employee · Igor V')}</option></select></label></header>
         <nav class="app-nav" role="tablist" aria-label="${this.text('Страницы графика работ', 'Work schedule pages')}">${PAGES.map(([id, ru, en, glyph], index) => this.allowed.includes(index) ? `<button type="button" role="tab" id="shifts-${id}" class="page-tab" data-page="${index}" aria-controls="shifts-panel">${icon(glyph)}<span>${index === 0 && this.accessRole === 'employee' ? this.text('Мой график', 'My schedule') : this.text(ru, en)}</span></button>` : '').join('')}</nav>
         <div class="workspace"><div class="scene" id="shifts-panel" role="tabpanel"></div></div>
         <footer class="app-footer"><span>${icon('check')}${this.text('Демонстрационные данные', 'Sample data')}</span><span data-page-title></span></footer>
       </section>
       <div class="playback"><span class="page-counter" data-counter></span><div class="markers">${this.allowed.map(index => `<button type="button" data-page="${index}" class="marker" aria-label="${this.text(PAGES[index][1], PAGES[index][2])}" title="${this.text(PAGES[index][1], PAGES[index][2])}"></button>`).join('')}</div><div class="progress"><i></i></div><button type="button" class="icon-button" data-action="previous" aria-label="${this.text('Предыдущая страница графика', 'Previous schedule page')}" title="${this.text('Предыдущая страница', 'Previous page')}">${icon('left')}</button><button type="button" class="icon-button play-toggle" data-action="play"></button><button type="button" class="icon-button" data-action="next" aria-label="${this.text('Следующая страница графика', 'Next schedule page')}" title="${this.text('Следующая страница', 'Next page')}">${icon('right')}</button></div>
+      </div>
     </div>`, this.english);
     this.renderScene(false);
     this.updatePlayButton();
+    this.renderStage();
+    const story = this.shadowRoot.querySelector?.('.project-story');
+    if (story) story.scrollLeft = storyScroll;
   }
 
   projectStory() {
     const stages = [
       ['calendar', 'Было', 'Before', 'Google Таблицы', 'Google Sheets', 'Общее расписание сотрудников', 'Shared employee schedule'],
       ['users', 'Потребность', 'Need', 'Доступ каждому', 'Individual access', 'К своим работам и пояснениям', 'To their own jobs and instructions'],
+      ['search', 'ИИ-агенты', 'AI agents', 'Задания и отчёты', 'Tasks and reports', 'RAG, файлы и согласование', 'RAG, files and approval'],
       ['calendar', 'Решение', 'Solution', 'CRM и файловый сервер', 'CRM and file server', 'Менеджер управляет расписанием и согласованием работ', 'Manager maintains the schedule and work approvals'],
       ['user', 'Результат', 'Result', 'Мой график', 'My schedule', 'Свои смены, задания и пояснения. Без лишней информации.', 'Own shifts, tasks and instructions. No unrelated information.'],
     ];
-    return `<ol class="project-story" aria-label="${this.text('От общего расписания к личному доступу', 'From a shared schedule to individual access')}">${stages.map(([glyph,ru,en,titleRu,titleEn,copyRu,copyEn],index) => `<li class="story-step" data-story-step="${index}"><span class="story-icon">${icon(glyph)}</span><div><span class="story-label">${this.text(ru,en)}</span><strong>${this.text(titleRu,titleEn)}</strong><p>${this.text(copyRu,copyEn)}</p></div>${index < stages.length - 1 ? `<span class="story-connector" aria-hidden="true"><i></i>${icon('right')}</span>` : ''}</li>`).join('')}</ol>`;
+    return `<ol class="project-story" aria-label="${this.text('От общего расписания к личному доступу', 'From a shared schedule to individual access')}">${stages.map(([glyph,ru,en,titleRu,titleEn,copyRu,copyEn],index) => `<li class="story-item" data-story-step="${index}"><button type="button" class="story-step story-tab" id="shifts-story-${index}" data-story="${index}" aria-controls="shifts-stage-panel" aria-pressed="${this.storyStage === index}"><span class="story-icon">${icon(glyph)}</span><div><span class="story-label">${this.text(ru,en)}</span><strong>${this.text(titleRu,titleEn)}</strong><p>${this.text(copyRu,copyEn)}</p></div></button>${index < stages.length - 1 ? `<span class="story-connector" aria-hidden="true"><i></i>${icon('right')}</span>` : ''}</li>`).join('')}</ol>`;
+  }
+
+  agentSlide() { return `<crm-agent-workflow project="horecavent" locale="${this.english ? 'en' : 'ru'}"></crm-agent-workflow>`; }
+
+  renderStage() {
+    const agent = this.shadowRoot?.querySelector?.('[data-agent-slide]');
+    if (!agent) return;
+    const active = this.storyStage === 2;
+    agent.hidden = !active;
+    this.shadowRoot.querySelector('[data-crm-slide]').hidden = active;
+    this.shadowRoot.querySelector('.playback').hidden = active;
+    if (active && !agent.querySelector('crm-agent-workflow')) agent.innerHTML = this.agentSlide();
+    if (!active) agent.replaceChildren();
+    this.shadowRoot.querySelector('.workflow-stage').setAttribute('aria-labelledby', `shifts-story-${this.storyStage}`);
+    this.shadowRoot.querySelectorAll('[data-story]').forEach(button => button.setAttribute('aria-pressed', String(Number(button.dataset.story) === this.storyStage)));
+  }
+
+  selectStory(index) {
+    if (!Number.isInteger(index) || index < 0 || index > 4) return;
+    this.setPlaying(false);
+    this.storyStage = index;
+    if (index === 2) { this.renderStage(); return; }
+    this.accessRole = [1,4].includes(index) ? 'employee' : 'manager';
+    this.index = 0;
+    this.elapsed = 0;
+    this.render();
   }
 
   heading(title, subtitle, actions = '') {
@@ -224,6 +263,8 @@ class ShiftsCrmPreview extends HTMLElement {
     this.elapsed = 0;
     if (manual) this.setPlaying(false);
     this.renderScene();
+    if (this.storyStage === 2) this.storyStage = this.accessRole === 'employee' ? 4 : 3;
+    this.renderStage();
   }
 
   advance(direction, manual = false) {
@@ -232,6 +273,14 @@ class ShiftsCrmPreview extends HTMLElement {
   }
 
   onKey(event) {
+    const stage = event.target.closest('.story-tab');
+    if (stage && ['ArrowRight','ArrowLeft','Home','End'].includes(event.key)) {
+      event.preventDefault();
+      const next = event.key === 'Home' ? 0 : event.key === 'End' ? 4 : (this.storyStage + (event.key === 'ArrowRight' ? 1 : 4)) % 5;
+      this.selectStory(next);
+      this.shadowRoot.querySelectorAll('[data-story]')[next].focus();
+      return;
+    }
     if (!event.target.matches('.page-tab') || !['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
     event.preventDefault();
     if (event.key === 'Home' || event.key === 'End') this.select(this.allowed[event.key === 'Home' ? 0 : this.allowed.length-1],true);
@@ -240,6 +289,8 @@ class ShiftsCrmPreview extends HTMLElement {
   }
 
   onClick(event) {
+    const stage = event.target.closest('button[data-story]');
+    if (stage) return this.selectStory(Number(stage.dataset.story));
     const page = event.target.closest('button[data-page]');
     if (page) return this.select(Number(page.dataset.page),true);
     const crew = event.target.closest('[data-crew-choice]');
@@ -281,7 +332,7 @@ class ShiftsCrmPreview extends HTMLElement {
   }
 
   syncClock() {
-    const running=this.isConnected && this.requestedPlay && this.visible && !document.hidden && !this.shadowRoot.querySelector('[data-preview-content][hidden]');
+    const running=this.isConnected && this.storyStage !== 2 && this.requestedPlay && this.visible && !document.hidden && !this.shadowRoot.querySelector('[data-preview-content][hidden]');
     this.dataset.playing=String(running);
     if (running===this.running) return;
     this.running=running;

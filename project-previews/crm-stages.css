@@ -1,0 +1,28 @@
+[hidden] { display:none!important; }
+.preview .project-story { grid-template-columns:repeat(5,minmax(0,1fr)); }
+.story-item { position:relative; min-width:0; list-style:none; }
+.preview .project-story .story-step { width:100%; height:100%; text-align:left; font:inherit; cursor:pointer; color:var(--project-title); background:var(--project-card-bg); border-color:var(--project-card-border); }
+.preview .project-story .story-step strong,.preview .project-story .story-step p { color:inherit; }
+.preview .project-story .story-step .story-icon { color:var(--project-accent-ink); background:var(--project-accent); }
+.preview .project-story .story-step[aria-pressed="true"] { color:var(--project-accent-ink); background:var(--project-accent); border-color:var(--project-accent); }
+.preview .project-story .story-step[aria-pressed="true"] .story-icon { color:var(--project-title); background:var(--project-bg); }
+.preview .project-story .story-step:hover { border-color:var(--project-accent); }
+.preview .project-story .story-step:focus-visible { outline:2px solid var(--project-title); outline-offset:3px; }
+.preview [data-diagram="dental"],.preview [data-diagram="shifts"] { --diagram-columns:5; }
+.workflow-stage { min-width:0; }
+.agent-slide { min-width:0; min-height:560px; }
+.toast.story-update { opacity:1; transform:none; }
+@container dental (max-width:1050px) {
+ .preview .project-story { grid-template-columns:repeat(5,minmax(190px,1fr)); gap:24px; padding-block:4px 12px; overflow-x:auto; scrollbar-width:thin; }
+ .preview .project-story .story-step { min-height:140px; }
+ .preview .story-connector { width:24px; right:-25px; left:auto; top:50%; bottom:auto; transform:translateY(-50%); }
+ .preview [data-diagram="dental"] .diagram-branches { display:none; }
+ .preview [data-diagram="dental"] h3::after { display:none; }
+}
+@container shifts (max-width:1050px) {
+ .preview .project-story { grid-template-columns:repeat(5,minmax(190px,1fr)); gap:24px; padding-block:4px 12px; overflow-x:auto; scrollbar-width:thin; }
+ .preview .project-story .story-step { min-height:140px; }
+ .preview .story-connector { width:24px; right:-25px; left:auto; top:50%; bottom:auto; transform:translateY(-50%); }
+ .preview [data-diagram="shifts"] .diagram-branches { display:none; }
+ .preview [data-diagram="shifts"] h3::after { display:none; }
+}

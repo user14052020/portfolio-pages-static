@@ -24,7 +24,7 @@ for (const [profile, [module, columns]] of Object.entries(profiles)) {
     assert.ok(html.includes(`data-diagram="${profile}"`));
   }
   const source = read(`project-previews/${module}.js`);
-  assert.ok(source.includes(`projectHeading('${profile}', this.english)`));
+  assert.ok(source.includes(`projectHeading('${profile}', this.english`));
   assert.equal((source.match(/projectSummary\(this.english\)/g) || []).length, 1, 'Every preview uses the shared disclosure');
   assert.ok(/renderPreview\(this\.shadowRoot, \[[^\]]*DIAGRAM_STYLESHEET\]/.test(source), 'Header styles participate in the paint-readiness gate');
   assert.ok(source.indexOf('class="case-intro"') < source.indexOf(`projectHeading('${profile}'`), 'Project actions stay above the diagram');
@@ -32,6 +32,8 @@ for (const [profile, [module, columns]] of Object.entries(profiles)) {
   assert.equal(source, canonical);
 }
 assert.throws(() => context.heading('unknown'), /Unknown project diagram/);
+for (const profile of ['dental','shifts']) assert.equal((context.heading(profile,false,5).match(/<svg /g)||[]).length,5);
+assert.throws(() => context.heading('dental',false,0),/Invalid project diagram column count/);
 for (const file of ['project-diagram.js', 'project-diagram.css']) {
   assert.equal(read(`project-previews/${file}`), fs.readFileSync(path.resolve(root, `../apps/frontend/public/project-previews/${file}`), 'utf8'));
 }
@@ -44,7 +46,7 @@ assert.ok(css.includes('border-top: 1px solid var(--diagram-line)'));
 for (const profile of Object.keys(profiles)) assert.ok(css.includes(`@container ${profile} (`));
 for (const file of ['index.html', '404.html']) {
   for (const [module] of Object.values(profiles)) {
-    const version = module === 'shifts-crm' ? 9 : module === 'dental-crm' ? 8 : module === 'eicom-shop' ? 6 : 7;
+    const version = module === 'shifts-crm' ? 10 : module === 'dental-crm' ? 9 : module === 'eicom-shop' ? 6 : 7;
     assert.ok(read(file).includes(`src="/project-previews/${module}.js?v=${version}"`));
   }
 }

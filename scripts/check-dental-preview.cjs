@@ -22,8 +22,8 @@ vm.runInContext(
   moduleSource.replace("import { ICONS } from './dental-icons.js';", icons.replace('export const ICONS', 'const ICONS'))
     .replace("import './crm-agents.js?v=2';", '')
     .replace("import { renderPreview, stopPreviewLoading } from './preview-styles.js?v=2';", 'const renderPreview = (root, urls, markup) => { root.innerHTML = markup; }; const stopPreviewLoading = () => {};')
-    .replace("import { projectHeading, projectSummary, DIAGRAM_STYLESHEET } from './project-diagram.js?v=3';", require('./project-diagram-fixture.cjs'))
-    .replace("new URL('./dental-crm.css', import.meta.url).href", "'dental-crm.css'")
+    .replace("import { projectHeading, projectSummary, DIAGRAM_STYLESHEET } from './project-diagram.js?v=5';", require('./project-diagram-fixture.cjs'))
+    .replaceAll('import.meta.url', "'https://example.com/project-previews/dental-crm.js'")
     + '\nthis.Preview = DentalCrmPreview; this.escapeText = esc;',
   context,
 );
@@ -46,13 +46,14 @@ assert.ok(preview.orderRows().includes('class="empty-row" hidden'));
 assert.ok(preview.detail(1).includes('DL-1047'));
 assert.ok(preview.detail(1).includes('aria-hidden="true" inert'));
 const story = preview.projectStory();
-assert.equal((story.match(/data-story-step=/g) || []).length, 4);
-assert.equal((story.match(/class="story-connector"/g) || []).length, 3);
+assert.equal((story.match(/data-story-step=/g) || []).length, 5);
+assert.equal((story.match(/class="story-connector"/g) || []).length, 4);
 assert.ok(story.includes('<ol class="project-story"'));
 for (const text of ['Наряд клиники', 'Этапы работы', 'Чат-бот сотрудника', 'Оплаты и сводка']) {
   assert.ok(story.includes(text));
 }
-assert.ok(!story.includes('<button'));
+assert.equal((story.match(/data-story="/g)||[]).length,5);
+assert.ok(story.indexOf('ИИ-агенты')<story.indexOf('Производство'));
 preview.shadowRoot = { innerHTML: '' };
 preview.renderScene = () => {};
 preview.updatePlayButton = () => {};
@@ -63,7 +64,8 @@ assert.ok(/class="preview">\s*<div class="case-intro">/.test(rendered), 'Project
 assert.equal((rendered.match(/class="case-intro"/g) || []).length, 1);
 assert.ok(rendered.indexOf('href="https://dental.maharram.ru/"') < rendered.indexOf('class="project-story"'), 'Demo link is above the diagram');
 assert.ok(rendered.indexOf('class="project-story"') < rendered.indexOf('class="crm-window"'));
-assert.ok(rendered.includes('<crm-agent-workflow project="dental" locale="ru">'));
+assert.ok(!rendered.includes('<crm-agent-workflow'),'Agents are not permanently mounted above CRM');
+assert.ok(preview.agentSlide().includes('<crm-agent-workflow project="dental" locale="ru">'));
 assert.ok(rendered.includes('href="https://dental.maharram.ru/"'));
 assert.ok(rendered.includes('<details><summary class="project-details-summary">'));
 assert.ok(rendered.includes('Project &lt;script&gt;\n\nAdditional details'));
@@ -85,7 +87,7 @@ assert.ok(moduleSource.includes('disconnectedCallback()'));
 for (const file of ['index.html', '404.html']) {
   const html = read(file);
   assert.equal((html.match(/<dental-crm-preview\b/g) || []).length, 1);
-  assert.ok(html.includes('src="/project-previews/dental-crm.js?v=8"'));
+  assert.ok(html.includes('src="/project-previews/dental-crm.js?v=9"'));
   assert.ok(html.includes('href="/project-previews/dental-host.css?v=2"'));
   const chunks = [...new Set(html.match(/app\/page-[a-f0-9]+\.js/g))];
   assert.equal(chunks.length, 1);

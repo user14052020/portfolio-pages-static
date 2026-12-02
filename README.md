@@ -243,8 +243,11 @@ the enclosing full-width project section, not just its inner article.
 
 ## CRM Agent Workflows
 
-Dental and HorecaVent include the shared `crm-agent-workflow` below their
-existing overview diagrams. Four connected steps show input, draft preparation,
+Dental and HorecaVent show `crm-agent-workflow` only on a dedicated AI stage:
+before Production in Dental, and after Need in HorecaVent. Five clickable or
+hoverable stages switch the main view; the regular CRM is hidden and paused
+while the AI stage is open. Leaving it disconnects the agent component and its
+timers. Four connected steps show input, draft preparation,
 verification and human approval. Dental demonstrates missing case information
 and conflicting shades; HorecaVent demonstrates a missing after-work photo.
 Adding evidence resumes verification without regenerating the draft. Playback
@@ -253,10 +256,14 @@ explicit confirmation. The examples never contact an AI service or send reports.
 
 Both projects list Ollama, Qwen3 and Open WebUI. Keep `crm-agents.js` and
 `crm-agents.css` synchronized with the canonical frontend assets. The two parent
-modules use versions 8 (Dental) and 9 (HorecaVent); the shared module and stylesheet use version 2.
+modules use versions 9 (Dental) and 10 (HorecaVent); the shared module and stylesheet use version 2.
+Both load `crm-stages.css?v=1` through the readiness gate and diagram helper
+version 5 with a five-column override; older diagram callers keep their defaults.
 Descriptions and technology lists must match the JSON APIs, detail pages and
 the initial React Flight payload. `node scripts/check-crm-agents-preview.cjs`
 checks both workflows, resume behavior, manual approval, localization and parity.
+`node scripts/check-crm-stages-preview.cjs` checks conditional visibility,
+stage order, cleanup and restoration of the ordinary CRM view.
 
 Both projects show knowledge-based task comments through Open WebUI RAG and
 Qwen3 generation through Ollama. Dental uses laboratory requirements and

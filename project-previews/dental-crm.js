@@ -1,10 +1,11 @@
 import { ICONS } from './dental-icons.js';
 import './crm-agents.js?v=2';
 import { renderPreview, stopPreviewLoading } from './preview-styles.js?v=2';
-import { projectHeading, projectSummary, DIAGRAM_STYLESHEET } from './project-diagram.js?v=3';
+import { projectHeading, projectSummary, DIAGRAM_STYLESHEET } from './project-diagram.js?v=5';
 
 const STEP_MS = 6500;
 const STYLESHEET = new URL('./dental-crm.css', import.meta.url).href;
+const STAGES_STYLESHEET = new URL('./crm-stages.css?v=1', import.meta.url).href;
 const PAGES = [
   { id: 'dashboard', icon: 'dashboard', name: ['Сводка', 'Overview'], hint: ['Метрики и финансы', 'Metrics and finances'], intro: ['Ключевые показатели лаборатории', 'Key laboratory metrics'] },
   { id: 'narads', icon: 'files', name: ['Наряды', 'Orders'], hint: ['Заказы и история статусов', 'Orders and status history'], intro: ['От поступления заказа до готовой работы', 'From a new order to a finished restoration'] },
@@ -40,6 +41,7 @@ class DentalCrmPreview extends HTMLElement {
     this.requestedPlay = true;
     this.running = false;
     this.manualDetail = null;
+    this.storyStage = 4;
     this.tick = this.tick.bind(this);
   }
 
@@ -55,6 +57,10 @@ class DentalCrmPreview extends HTMLElement {
     this.requestedPlay = !this.motion.matches;
     this.shadowRoot.addEventListener('click', event => this.onClick(event), options);
     this.shadowRoot.addEventListener('keydown', event => this.onKey(event), options);
+    this.shadowRoot.addEventListener('pointerover', event => {
+      const step = event.target.closest('button[data-story]');
+      if (step && event.pointerType !== 'touch' && !step.contains(event.relatedTarget) && Number(step.dataset.story) !== this.storyStage) this.selectStory(Number(step.dataset.story));
+    }, options);
     this.shadowRoot.addEventListener('input', () => this.filterRows(), options);
     this.shadowRoot.addEventListener('change', () => this.filterRows(), options);
     this.shadowRoot.addEventListener('focusin', event => {
@@ -96,16 +102,17 @@ class DentalCrmPreview extends HTMLElement {
 
   render() {
     const description = (this.getAttribute('description') || '').trim().split(/\n\s*\n/);
-    renderPreview(this.shadowRoot, [STYLESHEET, DIAGRAM_STYLESHEET], `
+    renderPreview(this.shadowRoot, [STYLESHEET, STAGES_STYLESHEET, DIAGRAM_STYLESHEET], `
       <div class="preview">
         <div class="case-intro">
           <div class="case-copy">${description[0] ? `<details>${projectSummary(this.english)}<p>${esc(description.join('\n\n'))}</p></details>` : ''}</div>
           <a class="demo-link" href="${esc(this.demoUrl())}" target="_blank" rel="noopener noreferrer">${this.text('Перейти к демо', 'Open demo')}${icon('external')}</a>
         </div>
-        ${projectHeading('dental', this.english)}
+        ${projectHeading('dental', this.english, 5)}
         ${this.projectStory()}
-        <crm-agent-workflow project="dental" locale="${this.english ? 'en' : 'ru'}"></crm-agent-workflow>
-        <section class="crm-window" aria-label="${this.text('Зуботехническая лаборатория: интерактивный макет', 'Dental laboratory: interactive preview')}">
+        <div class="workflow-stage" id="dental-stage-panel" role="region">
+        <div class="agent-slide" data-agent-slide hidden></div>
+        <section class="crm-window" data-crm-slide aria-label="${this.text('Зуботехническая лаборатория: интерактивный макет', 'Dental laboratory: interactive preview')}">
           <header class="app-header">
             <div class="brand"><span class="brand-symbol">${icon('dental')}</span><div><strong>${this.text('Зуботехническая лаборатория', 'Dental laboratory')}</strong><small>${this.text('Операционный кабинет лаборатории', 'Laboratory operations workspace')}</small></div></div>
             <div class="header-tools"><span>${icon('users')}${this.text('Клиенты', 'Clients')}</span><span>${icon('report')}${this.text('Отчеты', 'Reports')}</span><b class="demo-mark">DEMO</b></div>
@@ -127,19 +134,45 @@ class DentalCrmPreview extends HTMLElement {
             <button class="icon-button" type="button" data-action="next" title="${this.text('Следующая страница', 'Next page')}" aria-label="${this.text('Следующая страница CRM', 'Next CRM page')}">${icon('right')}</button>
           </div>
         </section>
+        </div>
       </div>`, this.english);
     this.renderScene(false);
     this.updatePlayButton();
+    this.renderStage();
   }
 
   projectStory() {
     const stages = [
       ['files', 'Заказ', 'Order', 'Наряд клиники', 'Clinic order', 'Конструкция, заказчик и срок', 'Restoration, client and deadline'],
+      ['report', 'ИИ-агенты', 'AI agents', 'Подготовка и проверка', 'Drafting and validation', 'RAG, черновик и уточнения', 'RAG, draft and clarification'],
       ['briefcase', 'Производство', 'Production', 'Этапы работы', 'Production stages', 'Исполнители, сроки и материалы', 'Technicians, deadlines and materials'],
       ['users', 'Обновление', 'Updates', 'Чат-бот сотрудника', 'Staff chatbot', 'Изменение статуса прямо из чата', 'Job status updates directly from chat'],
       ['receipt', 'Контроль', 'Control', 'Оплаты и сводка', 'Payments and overview', 'Расчеты с клиниками и показатели лаборатории', 'Clinic balances and laboratory metrics'],
     ];
-    return `<ol class="project-story" aria-label="${this.text('Цикл работы зуботехнической лаборатории', 'Dental laboratory workflow')}">${stages.map(([glyph,ru,en,titleRu,titleEn,copyRu,copyEn],index) => `<li class="story-step" data-story-step="${index}"><span class="story-icon">${icon(glyph)}</span><div><span class="story-label">${this.text(ru,en)}</span><strong>${this.text(titleRu,titleEn)}</strong><p>${this.text(copyRu,copyEn)}</p></div>${index < stages.length - 1 ? `<span class="story-connector" aria-hidden="true"><i></i>${icon('right')}</span>` : ''}</li>`).join('')}</ol>`;
+    return `<ol class="project-story" aria-label="${this.text('Цикл работы зуботехнической лаборатории', 'Dental laboratory workflow')}">${stages.map(([glyph,ru,en,titleRu,titleEn,copyRu,copyEn],index) => `<li class="story-item" data-story-step="${index}"><button type="button" class="story-step story-tab" id="dental-story-${index}" data-story="${index}" aria-controls="dental-stage-panel" aria-pressed="${this.storyStage === index}"><span class="story-icon">${icon(glyph)}</span><div><span class="story-label">${this.text(ru,en)}</span><strong>${this.text(titleRu,titleEn)}</strong><p>${this.text(copyRu,copyEn)}</p></div></button>${index < stages.length - 1 ? `<span class="story-connector" aria-hidden="true"><i></i>${icon('right')}</span>` : ''}</li>`).join('')}</ol>`;
+  }
+
+  agentSlide() { return `<crm-agent-workflow project="dental" locale="${this.english ? 'en' : 'ru'}"></crm-agent-workflow>`; }
+
+  renderStage() {
+    const agent = this.shadowRoot?.querySelector?.('[data-agent-slide]');
+    if (!agent) return;
+    const active = this.storyStage === 1;
+    agent.hidden = !active;
+    this.shadowRoot.querySelector('[data-crm-slide]').hidden = active;
+    if (active && !agent.querySelector('crm-agent-workflow')) agent.innerHTML = this.agentSlide();
+    if (!active) agent.replaceChildren();
+    this.shadowRoot.querySelector('.workflow-stage').setAttribute('aria-labelledby', `dental-story-${this.storyStage}`);
+    this.shadowRoot.querySelectorAll('[data-story]').forEach(button => button.setAttribute('aria-pressed', String(Number(button.dataset.story) === this.storyStage)));
+  }
+
+  selectStory(index) {
+    if (!Number.isInteger(index) || index < 0 || index > 4) return;
+    this.setPlaying(false);
+    if (index !== 1) this.select([1,0,2,2,3][index], true);
+    this.storyStage = index;
+    this.renderStage();
+    if (index === 3) this.shadowRoot.querySelector('.workspace').insertAdjacentHTML('beforeend', `<div class="toast story-update" role="status">${icon('check')}${this.text('Сотрудник обновил этап через чат-бота', 'A technician updated the stage via chatbot')}</div>`);
   }
 
   title() {
@@ -238,12 +271,16 @@ class DentalCrmPreview extends HTMLElement {
 
   select(index, manual = false) {
     this.index = (index + PAGES.length) % PAGES.length;
+    this.storyStage = [4,0,2,4,2][this.index];
     this.elapsed = 0;
     if (manual) this.setPlaying(false);
     this.renderScene();
+    this.renderStage();
   }
 
   onClick(event) {
+    const stage = event.target.closest('button[data-story]');
+    if (stage) return this.selectStory(Number(stage.dataset.story));
     const page = event.target.closest('button[data-page]');
     if (page) return this.select(Number(page.dataset.page), true);
     const action = event.target.closest('[data-action]')?.dataset.action;
@@ -268,6 +305,14 @@ class DentalCrmPreview extends HTMLElement {
   }
 
   onKey(event) {
+    const stage = event.target.closest('.story-tab');
+    if (stage && ['ArrowRight','ArrowLeft','Home','End'].includes(event.key)) {
+      event.preventDefault();
+      const next = event.key === 'Home' ? 0 : event.key === 'End' ? 4 : (this.storyStage + (event.key === 'ArrowRight' ? 1 : 4)) % 5;
+      this.selectStory(next);
+      this.shadowRoot.querySelectorAll('[data-story]')[next].focus();
+      return;
+    }
     const page = event.target.closest('.nav-button');
     if (!page || !['ArrowDown','ArrowUp','ArrowRight','ArrowLeft','Home','End'].includes(event.key)) return;
     event.preventDefault();
@@ -320,7 +365,7 @@ class DentalCrmPreview extends HTMLElement {
   }
 
   syncClock() {
-    const running = this.isConnected && this.requestedPlay && this.visible && !document.hidden && !this.shadowRoot.querySelector('[data-preview-content][hidden]');
+    const running = this.isConnected && this.storyStage !== 1 && this.requestedPlay && this.visible && !document.hidden && !this.shadowRoot.querySelector('[data-preview-content][hidden]');
     this.dataset.playing = String(running);
     if (running === this.running) return;
     this.running = running;
