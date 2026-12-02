@@ -1,5 +1,5 @@
 import { ICONS } from './shifts-icons.js';
-import './crm-agents.js?v=1';
+import './crm-agents.js?v=2';
 import { renderPreview, stopPreviewLoading } from './preview-styles.js?v=2';
 import { projectHeading, projectSummary, DIAGRAM_STYLESHEET } from './project-diagram.js?v=3';
 
@@ -141,7 +141,7 @@ class ShiftsCrmPreview extends HTMLElement {
     const stages = [
       ['calendar', 'Было', 'Before', 'Google Таблицы', 'Google Sheets', 'Общее расписание сотрудников', 'Shared employee schedule'],
       ['users', 'Потребность', 'Need', 'Доступ каждому', 'Individual access', 'К своим работам и пояснениям', 'To their own jobs and instructions'],
-      ['calendar', 'Решение', 'Solution', 'Закрытая CRM и файлы', 'Private CRM and files', 'Менеджер управляет расписанием и согласованием работ', 'Manager maintains the schedule and work approvals'],
+      ['calendar', 'Решение', 'Solution', 'CRM и файловый сервер', 'CRM and file server', 'Менеджер управляет расписанием и согласованием работ', 'Manager maintains the schedule and work approvals'],
       ['user', 'Результат', 'Result', 'Мой график', 'My schedule', 'Свои смены, задания и пояснения. Без лишней информации.', 'Own shifts, tasks and instructions. No unrelated information.'],
     ];
     return `<ol class="project-story" aria-label="${this.text('От общего расписания к личному доступу', 'From a shared schedule to individual access')}">${stages.map(([glyph,ru,en,titleRu,titleEn,copyRu,copyEn],index) => `<li class="story-step" data-story-step="${index}"><span class="story-icon">${icon(glyph)}</span><div><span class="story-label">${this.text(ru,en)}</span><strong>${this.text(titleRu,titleEn)}</strong><p>${this.text(copyRu,copyEn)}</p></div>${index < stages.length - 1 ? `<span class="story-connector" aria-hidden="true"><i></i>${icon('right')}</span>` : ''}</li>`).join('')}</ol>`;

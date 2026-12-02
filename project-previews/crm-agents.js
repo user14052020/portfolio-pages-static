@@ -1,10 +1,17 @@
 import { ICONS } from './dental-icons.js';
 import { renderPreview, stopPreviewLoading } from './preview-styles.js?v=2';
 
-const STYLESHEET = new URL('./crm-agents.css?v=1', import.meta.url).href;
+const STYLESHEET = new URL('./crm-agents.css?v=2', import.meta.url).href;
 const STEP_MS = 2200;
 const escape = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'})[char]);
 const icon = name => ICONS[name] || '';
+const MATERIALS = [
+  {object:'HV-204', file:'HV-204-before.jpg', kind:['Фото объекта', 'Site photo'], shared:true},
+  {object:'HV-204', file:'HV-204-report-2026-11.pdf', kind:['Ранее согласованный отчёт', 'Previously approved report'], shared:true},
+  {object:'HV-205', file:'HV-205-work.pdf', kind:['Материалы объекта', 'Site materials'], shared:false},
+  {object:'HV-901', file:'HV-901-report.pdf', kind:['Другой заказчик', 'Another client'], shared:true},
+];
+const ROLE_OBJECTS = {worker:['HV-204'], manager:['HV-204','HV-205'], client:['HV-204']};
 
 class CrmAgentWorkflow extends HTMLElement {
   static observedAttributes = ['locale', 'project'];
@@ -24,6 +31,7 @@ class CrmAgentWorkflow extends HTMLElement {
     this.visible = false;
     this.running = false;
     this.wanted = true;
+    this.storageRole = 'worker';
     this.tick = this.tick.bind(this);
   }
 
@@ -48,6 +56,7 @@ class CrmAgentWorkflow extends HTMLElement {
       const button = event.target.closest('button');
       if (!button) return;
       if (button.hasAttribute('data-stage')) this.select(Number(button.dataset.stage));
+      if (button.hasAttribute('data-storage-role')) this.selectStorageRole(button.dataset.storageRole);
       if (button.dataset.action === 'next') this.select(Math.min(3, this.stage + 1));
       if (button.dataset.action === 'resolve') this.resolve();
       if (button.dataset.action === 'confirm') this.confirm();
@@ -139,7 +148,9 @@ class CrmAgentWorkflow extends HTMLElement {
 
   render() {
     renderPreview(this.shadowRoot, [STYLESHEET], `<section class="agents" aria-label="${this.text('ИИ-агенты', 'AI agents')}">
-      <header class="agents-header"><div><span class="eyebrow">${this.text('ИИ-агенты', 'AI agents')}</span><h3>${this.dental ? this.text('Из заявки — в проверенный наряд', 'From a request to a verified work order') : this.text('Из выполненных работ — в отчёт', 'From completed jobs to a report')}</h3></div><span class="stack">Ollama + Qwen3 + Open WebUI</span></header>
+      <header class="agents-header"><div><span class="eyebrow">${this.text('ИИ-агенты', 'AI agents')}</span><h3>${this.dental ? this.text('От заявки — к заданию зуботехника', 'From a request to a technician task') : this.text('От задания — к проверенному отчёту', 'From a task to a verified report')}</h3></div><span class="stack">Ollama + Qwen3 + Open WebUI</span></header>
+      ${this.knowledgeFlow()}
+      ${this.storageFlow()}
       <ol class="agent-flow">${this.steps().map(([glyph,ru,en,titleRu,titleEn,copyRu,copyEn],index) => `<li><button type="button" class="agent-node" data-stage="${index}" aria-pressed="false"><span class="node-icon">${icon(glyph)}</span><span class="node-copy"><small>${this.text(ru,en)}</small><strong>${this.text(titleRu,titleEn)}</strong><span>${this.text(copyRu,copyEn)}</span></span></button>${index < 3 ? `<span class="wire" aria-hidden="true"><i></i>${icon('right')}</span>` : ''}</li>`).join('')}</ol>
       <div class="return-path"><span>${icon('left')}${this.dental ? this.text('Уточнения клиники → повторная проверка', 'Clinic clarifications → check again') : this.text('Исполнитель дополняет данные → повторная проверка', 'Technician adds evidence → check again')}</span><small>${this.text('Без повторной сборки черновика', 'No draft regeneration')}</small></div>
       <section class="workbench" aria-label="${this.text('Пример обработки', 'Processing example')}">
@@ -149,6 +160,46 @@ class CrmAgentWorkflow extends HTMLElement {
       </section>
     </section>`, this.english);
     this.update();
+    this.updateStorage();
+  }
+
+  knowledgeFlow() {
+    const steps = this.dental ? [
+      ['files', 'База знаний лаборатории', 'Lab knowledge base', 'Наряд и этап изготовления', 'Work order and production stage'],
+      ['search', 'RAG · Open WebUI', 'RAG · Open WebUI', 'Требования и инструкции по этапу', 'Relevant requirements and instructions'],
+      ['report', 'Qwen3 · Ollama', 'Qwen3 · Ollama', 'Генерация с контекстом наряда', 'Generate with work order context'],
+      ['briefcase', 'Задание зуботехника', 'Technician assignment', 'Комментарий к конкретному этапу', 'A task comment for the technician'],
+    ] : [
+      ['files', 'База знаний', 'Knowledge base', 'Задание и контекст объекта', 'Task and site context'],
+      ['search', 'RAG · Open WebUI', 'RAG · Open WebUI', 'Подбор релевантных фрагментов', 'Retrieve relevant passages'],
+      ['report', 'Qwen3 · Ollama', 'Qwen3 · Ollama', 'Генерация по найденным материалам', 'Generate from retrieved context'],
+      ['briefcase', 'Задание в CRM', 'CRM assignment', 'Комментарий по конкретному объекту', 'A site-specific task comment'],
+    ];
+    return `<section class="knowledge" aria-label="${this.text('Комментарии к заданиям по базе знаний', 'Knowledge-based task comments')}"><h4>${this.text('Подготовка заданий · техническая схема RAG', 'Task preparation · RAG technical workflow')}</h4><ol class="knowledge-grid">${steps.map(([glyph,ru,en,copyRu,copyEn],index)=>`<li><div class="knowledge-node"><span class="node-icon">${icon(glyph)}</span><span class="node-copy"><strong>${this.text(ru,en)}</strong><span>${this.text(copyRu,copyEn)}</span></span></div>${index<3?`<span class="knowledge-wire" aria-hidden="true"><i></i>${icon('right')}</span>`:''}</li>`).join('')}</ol></section>`;
+  }
+
+  storageFlow() {
+    if(this.dental) return '';
+    const roles = [['worker','Работник','Worker','Назначенные задания и свои объекты','Assigned jobs and own sites'],['manager','Менеджер','Manager','Объекты в своей зоне ответственности','Sites within their responsibility'],['client','Заказчик','Client','Свои объекты и доступные материалы','Own sites and shared materials']];
+    return `<section class="storage" aria-label="${this.text('Файловый сервер и доступ к материалам', 'File server and material access')}"><div class="storage-server">${icon('files')}<div><strong>${this.text('Файловый сервер', 'File server')}</strong><span>${this.text('Материалы хранятся по объектам', 'Materials are organized by site')}</span></div><small>${this.text('CRM: роль + привязка к объекту', 'CRM: role + site membership')}</small></div><div class="storage-roles" role="group" aria-label="${this.text('Роли доступа к материалам', 'Material access roles')}">${roles.map(([id,ru,en,copyRu,copyEn])=>`<button type="button" data-storage-role="${id}" aria-pressed="false"><strong>${this.text(ru,en)}</strong><span>${this.text(copyRu,copyEn)}</span></button>`).join('')}</div><div class="storage-data" data-storage-data aria-live="polite"></div></section>`;
+  }
+
+  visibleMaterials(role = this.storageRole) {
+    const objects = Object.hasOwn(ROLE_OBJECTS,role) ? ROLE_OBJECTS[role] : [];
+    return MATERIALS.filter(item=>objects.includes(item.object) && (role!=='client'||item.shared));
+  }
+
+  selectStorageRole(role) {
+    if(!Object.hasOwn(ROLE_OBJECTS,role)) return;
+    this.storageRole = role;
+    this.updateStorage();
+  }
+
+  updateStorage() {
+    const panel = this.shadowRoot.querySelector('[data-storage-data]');
+    if(!panel) return;
+    this.shadowRoot.querySelectorAll('[data-storage-role]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.storageRole===this.storageRole)));
+    panel.innerHTML = `<span class="storage-label">${icon('check')}${this.text('Только доступные этой роли объекты · демо-данные', 'Only sites available to this role · sample data')}</span><ul>${this.visibleMaterials().map(item=>`<li><strong>${item.object}</strong><span>${item.file}</span><small>${this.text(...item.kind)}</small></li>`).join('')}</ul><p>${this.text('Чужие объекты и файлы не отображаются.', 'Other users\' sites and files are not shown.')}</p>`;
   }
 
   sourceMarkup() {

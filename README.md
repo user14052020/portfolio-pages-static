@@ -253,7 +253,14 @@ explicit confirmation. The examples never contact an AI service or send reports.
 
 Both projects list Ollama, Qwen3 and Open WebUI. Keep `crm-agents.js` and
 `crm-agents.css` synchronized with the canonical frontend assets. The two parent
-modules use version 7; the new shared module and stylesheet use version 1.
+modules use version 8; the shared module and stylesheet use version 2.
 Descriptions and technology lists must match the JSON APIs, detail pages and
 the initial React Flight payload. `node scripts/check-crm-agents-preview.cjs`
 checks both workflows, resume behavior, manual approval, localization and parity.
+
+Both projects show knowledge-based task comments through Open WebUI RAG and
+Qwen3 generation through Ollama. Dental uses laboratory requirements and
+production-stage instructions; HorecaVent uses task and site context.
+HorecaVent also illustrates a file server organized by site: workers, managers
+and clients see only materials associated with their own sites and scope.
+The role selector filters fictional local materials; it is not a real access API.

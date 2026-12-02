@@ -73,6 +73,46 @@ for (const project of ['dental','horecavent']) {
   assert.equal((markup.match(/class="wire"/g)||[]).length,3);
   assert.ok(markup.includes('Sample data'));
   assert.ok(!/[А-Яа-яЁё]/.test(markup),'The entire workflow is localized');
+  const knowledge = preview.knowledgeFlow();
+  assert.ok(knowledge.includes('RAG · Open WebUI'));
+  assert.ok(knowledge.includes('Qwen3 · Ollama'));
+  assert.equal((knowledge.match(/class="knowledge-node"/g)||[]).length,4);
+  assert.equal((knowledge.match(/class="knowledge-wire"/g)||[]).length,3);
+  if(project === 'horecavent') {
+    assert.ok(knowledge.includes('Task and site context'));
+    assert.ok(knowledge.includes('site-specific task comment'));
+    assert.ok(preview.storageFlow().includes('File server'));
+    for(const role of ['worker','manager','client']) {
+      const visible=preview.visibleMaterials(role);
+      assert.ok(visible.length>0);
+      assert.ok(visible.every(item=>item.object!=='HV-901'),'Another client is never visible');
+      if(role!=='manager') assert.ok(visible.every(item=>item.object==='HV-204'),'Workers and clients only see their own site');
+      if(role==='client') assert.ok(visible.every(item=>item.shared),'Client sees only shared site materials');
+    }
+    assert.equal(preview.visibleMaterials('unknown').length,0,'Unknown roles receive no materials');
+    assert.equal(preview.visibleMaterials('toString').length,0,'Prototype keys cannot bypass role validation');
+    const prior=preview.storageRole;
+    preview.selectStorageRole('admin');
+    assert.equal(preview.storageRole,prior);
+    const storagePanel={innerHTML:''};
+    const roleButtons=['worker','manager','client'].map(role=>({dataset:{storageRole:role},attributes:{},setAttribute(key,value){this.attributes[key]=value;}}));
+    preview.shadowRoot={querySelector:key=>key==='[data-storage-data]'?storagePanel:null,querySelectorAll:()=>roleButtons};
+    preview.selectStorageRole('manager');
+    assert.ok(storagePanel.innerHTML.includes('HV-205'));
+    assert.ok(!storagePanel.innerHTML.includes('HV-901'));
+    preview.selectStorageRole('client');
+    assert.ok(!storagePanel.innerHTML.includes('HV-205'));
+    assert.ok(storagePanel.innerHTML.includes('HV-204'));
+    assert.equal(roleButtons[2].attributes['aria-pressed'],'true');
+    assert.equal(roleButtons[1].attributes['aria-pressed'],'false');
+    preview.selectStorageRole('worker');
+  } else {
+    assert.ok(knowledge.includes('Lab knowledge base'));
+    assert.ok(knowledge.includes('Work order and production stage'));
+    assert.ok(knowledge.includes('task comment for the technician'));
+    assert.ok(!knowledge.includes('site context'));
+    assert.equal(preview.storageFlow(),'','The file server is only attributed to HorecaVent');
+  }
 
   const node = () => ({dataset:{}, attributes:{}, setAttribute(key,value){this.attributes[key]=value;}});
   const nodes=Object.fromEntries(['.agents','[data-source]','[data-draft]','[data-review]','[data-status]','[data-action="play"]','[data-action="next"]'].map(key=>[key,node()]));
@@ -113,6 +153,17 @@ const expectedProjects = JSON.parse(read('data/projects.json')).filter(p=>['web-
 const dentalProject = expectedProjects.find(p=>p.slug==='web-app-demo');
 assert.ok(dentalProject.description_ru.includes('Для автоматизации процессов запустил ИИ-агентов на локальном сервере клиента. Первый ИИ-агент'));
 assert.ok(dentalProject.description_en.includes("To automate workflows, I deployed AI agents on the client's local server. The first AI agent"));
+assert.ok(dentalProject.description_ru.includes('базу знаний лаборатории через RAG в Open WebUI'));
+assert.ok(dentalProject.description_ru.includes('комментарии к заданиям зуботехников'));
+assert.ok(dentalProject.description_en.includes('laboratory knowledge base through Open WebUI RAG'));
+const horecaProject = expectedProjects.find(p=>p.slug==='work-schedule-crm');
+assert.ok(horecaProject.description_ru.includes('Подключил базу знаний через RAG в Open WebUI'));
+assert.ok(horecaProject.description_ru.includes('Qwen3 через Ollama формирует комментарий к заданию'));
+assert.ok(horecaProject.description_en.includes('Open WebUI RAG'));
+assert.ok(horecaProject.description_en.includes('site-specific task comment'));
+assert.ok(horecaProject.description_ru.includes('файловый сервер для материалов по объектам'));
+assert.ok(horecaProject.description_ru.includes('Работники, менеджеры и заказчики видят только свои данные'));
+assert.ok(horecaProject.description_en.includes('Workers, managers and clients can access only their own data'));
 for(const expected of expectedProjects) {
   const api=JSON.parse(read(`api/v1/projects/${expected.slug}/index.html`));
   assert.deepEqual(api,expected,'Individual project API matches the catalog');
