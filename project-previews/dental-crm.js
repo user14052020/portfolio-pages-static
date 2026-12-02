@@ -1,4 +1,5 @@
 import { ICONS } from './dental-icons.js';
+import './crm-agents.js?v=1';
 import { renderPreview, stopPreviewLoading } from './preview-styles.js?v=2';
 import { projectHeading, projectSummary, DIAGRAM_STYLESHEET } from './project-diagram.js?v=3';
 
@@ -103,6 +104,7 @@ class DentalCrmPreview extends HTMLElement {
         </div>
         ${projectHeading('dental', this.english)}
         ${this.projectStory()}
+        <crm-agent-workflow project="dental" locale="${this.english ? 'en' : 'ru'}"></crm-agent-workflow>
         <section class="crm-window" aria-label="${this.text('Зуботехническая лаборатория: интерактивный макет', 'Dental laboratory: interactive preview')}">
           <header class="app-header">
             <div class="brand"><span class="brand-symbol">${icon('dental')}</span><div><strong>${this.text('Зуботехническая лаборатория', 'Dental laboratory')}</strong><small>${this.text('Операционный кабинет лаборатории', 'Laboratory operations workspace')}</small></div></div>

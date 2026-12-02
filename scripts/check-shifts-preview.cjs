@@ -9,6 +9,7 @@ const source = read('project-previews/shifts-crm.js');
 const icons = read('project-previews/shifts-icons.js');
 const context = vm.createContext({ HTMLElement:class { attachShadow() {} set role(value) { throw new Error('Custom element constructors must not set reflected attributes'); } }, customElements:{get:()=>true}, requestAnimationFrame:()=>42, URL });
 vm.runInContext(source.replace("import { ICONS } from './shifts-icons.js';",icons.replace('export const ICONS','const ICONS'))
+  .replace("import './crm-agents.js?v=1';", '')
   .replace("import { renderPreview, stopPreviewLoading } from './preview-styles.js?v=2';", 'const renderPreview = (root, urls, markup) => { root.innerHTML = markup; }; const stopPreviewLoading = () => {};')
   .replace("import { projectHeading, projectSummary, DIAGRAM_STYLESHEET } from './project-diagram.js?v=3';", require('./project-diagram-fixture.cjs'))
   .replace("new URL('./shifts-crm.css', import.meta.url).href","'shifts-crm.css'")+'\nthis.Preview=ShiftsCrmPreview; this.matching=matching; this.csvCell=csvCell; this.esc=esc;',context);
@@ -55,6 +56,7 @@ assert.ok(/class="preview">\s*<div class="case-intro">/.test(preview.shadowRoot.
 assert.equal((preview.shadowRoot.innerHTML.match(/class="case-intro"/g)||[]).length,1);
 assert.ok(preview.shadowRoot.innerHTML.indexOf('href="https://shifts.maharram.ru/"') < preview.shadowRoot.innerHTML.indexOf('class="project-story"'), 'Demo actions precede the diagram');
 assert.ok(preview.shadowRoot.innerHTML.indexOf('class="project-story"') < preview.shadowRoot.innerHTML.indexOf('class="app-window"'));
+assert.ok(preview.shadowRoot.innerHTML.includes('<crm-agent-workflow project="horecavent" locale="ru">'));
 assert.ok(preview.shadowRoot.innerHTML.includes('&lt;script&gt;'));
 assert.ok(!preview.shadowRoot.innerHTML.includes('<script>alert'));
 assert.ok(preview.shadowRoot.innerHTML.includes('<details><summary class="project-details-summary">'));
@@ -90,7 +92,7 @@ assert.ok(source.includes('disconnectedCallback()'));
 assert.ok(read('project-previews/shifts-crm.css').includes('prefers-reduced-motion'));
 for(const file of ['index.html','404.html']) {
   const html=read(file);
-  assert.ok(html.includes('src="/project-previews/shifts-crm.js?v=6"'));
+  assert.ok(html.includes('src="/project-previews/shifts-crm.js?v=7"'));
   const chunks=[...new Set(html.match(/app\/page-[a-f0-9]+\.js/g))];
   assert.equal(chunks.length,1);
   const chunk=read('_next/static/chunks/'+chunks[0]);
@@ -104,7 +106,7 @@ for(const file of ['data/live-projects.json','data/projects.json','api/v1/projec
   const data=JSON.parse(read(file));
   const project=Array.isArray(data) ? data.find(p=>p.slug==='work-schedule-crm') : data;
   assert.equal(project.live_url,'https://shifts.maharram.ru/');
-  assert.equal(project.stack.join(','),'PHP,JavaScript');
+  assert.equal(project.stack.join(','),'PHP,JavaScript,Ollama,Qwen3,Open WebUI');
 }
 assert.ok(read('projects/work-schedule-crm/index.html').includes('href="https://shifts.maharram.ru/"'));
 console.log('Work schedule preview checks passed.');
