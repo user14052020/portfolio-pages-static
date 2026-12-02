@@ -110,6 +110,9 @@ for (const file of ['data/projects.json','data/live-projects.json','api/v1/proje
   }
 }
 const expectedProjects = JSON.parse(read('data/projects.json')).filter(p=>['web-app-demo','work-schedule-crm'].includes(p.slug));
+const dentalProject = expectedProjects.find(p=>p.slug==='web-app-demo');
+assert.ok(dentalProject.description_ru.includes('Для автоматизации процессов запустил ИИ-агентов на локальном сервере клиента. Первый ИИ-агент'));
+assert.ok(dentalProject.description_en.includes("To automate workflows, I deployed AI agents on the client's local server. The first AI agent"));
 for(const expected of expectedProjects) {
   const api=JSON.parse(read(`api/v1/projects/${expected.slug}/index.html`));
   assert.deepEqual(api,expected,'Individual project API matches the catalog');
