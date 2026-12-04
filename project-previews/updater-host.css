@@ -1,0 +1,3 @@
+article:has(updater-1c-preview)>div { width:100%; }
+updater-1c-preview { display:block; min-width:0; }
+.portfolio-projects .project-article>updater-1c-preview { padding-inline:0; }

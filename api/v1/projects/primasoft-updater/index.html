@@ -1,0 +1,38 @@
+{
+  "created_at": "2026-12-04T00:00:00Z",
+  "updated_at": "2026-12-04T00:00:00Z",
+  "id": 30,
+  "slug": "primasoft-updater",
+  "title_ru": "ОБНОВЛЕНИЕ",
+  "title_en": "UPDATES",
+  "summary_ru": "1С",
+  "summary_en": "1C",
+  "description_ru": "Для Primasoft разработал фонового Windows-агента на C# для обновления конфигураций 1С. Обработка проверяет активность поддержки, пароль пользователя и отсутствие других сеансов, получает список релизов с сервера и выбирает следующую версию.\n\nАгент создаёт резервную копию базы, скачивает выбранный релиз по временной HTTPS-ссылке и применяет его штатными командами Конфигуратора. После успешного обновления перезапускает 1С. Этапы, длительность и ошибки сохраняются в локальном JSONL-журнале и передаются на сервер поддержки.\n\nРеализация: C# / .NET 10, обработка на языке 1С и PHP API сайта primasoft.md. Обновление запускается пользователем из 1С и затем выполняется в фоне.",
+  "description_en": "Developed a background C# Windows agent for Primasoft to update 1C configurations. The 1C data processor validates the support subscription, user password and absence of other sessions, requests the server release catalog and selects the next version.\n\nThe agent backs up the database, downloads the selected release through a temporary HTTPS link and applies it with standard Designer batch commands. It restarts 1C after a successful update. Stages, durations and errors are recorded in a local JSONL log and sent to the support server.\n\nImplementation: C# / .NET 10, a 1C data processor and the PHP API of primasoft.md. The user starts the update in 1C; the remaining steps run in the background.",
+  "stack": [
+    "C#",
+    ".NET 10",
+    "1С",
+    "PHP",
+    "HTTP / JSON"
+  ],
+  "showcase_meta": {
+    "project_type": "web",
+    "media_mode": "demo",
+    "visual_variant": "dashboard-light",
+    "video_duration": "0:32"
+  },
+  "cover_image": null,
+  "preview_video_url": null,
+  "repository_url": null,
+  "live_url": "https://primasoft.md/",
+  "page_scene_key": null,
+  "seo_title_ru": "Обновление / 1С — фоновый C#-агент для Primasoft",
+  "seo_title_en": "Updates / 1C — background C# agent for Primasoft",
+  "seo_description_ru": "Автоматизация обновления 1С: проверка доступа, выбор релиза, резервная копия, пакетное обновление и журнал фонового C#-агента.",
+  "seo_description_en": "1C update automation: access checks, release selection, database backup, batch update and background C# agent logging.",
+  "sort_order": 4,
+  "is_featured": true,
+  "is_published": true,
+  "media_items": []
+}

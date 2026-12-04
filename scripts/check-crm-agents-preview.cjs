@@ -193,7 +193,8 @@ for(const file of ['index.html','404.html']) {
     const project=projects.find(p=>p.slug===expected.slug);
     for(const key of ['description_ru','description_en','stack']) assert.deepEqual(project[key],expected[key],`Hydration keeps the new ${key}`);
   }
-  const description=html.match(/<dental-crm-preview\b[^>]*\bdescription="([^"]*)"/)[1].replaceAll('&#10;','\n').replaceAll('&quot;','"').replaceAll('&gt;','>').replaceAll('&lt;','<').replaceAll('&amp;','&');
-  assert.equal(description,expectedProjects.find(p=>p.slug==='web-app-demo').description_ru,'SSR and hydration descriptions match');
+  const description=html.match(/<calls-llm-preview\b[^>]*\bdescription="([^"]*)"/)[1].replaceAll('&#10;','\n').replaceAll('&quot;','"').replaceAll('&gt;','>').replaceAll('&lt;','<').replaceAll('&amp;','&');
+  const calls=JSON.parse(read('data/projects.json')).find(p=>p.slug==='calls');
+  assert.equal(description,calls.description_ru,'The first project SSR and hydration descriptions match');
 }
 console.log('CRM agents: missing data, contradictions, resumed checks, manual approval, playback, localization and asset parity passed.');

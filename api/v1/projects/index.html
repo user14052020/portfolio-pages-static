@@ -143,54 +143,58 @@
     "media_items": []
   },
   {
-    "created_at": "2026-05-18T18:39:01.488508Z",
-    "updated_at": "2026-12-02T00:00:00Z",
-    "id": 1,
-    "slug": "web-app-demo",
-    "title_ru": "ЗУБЫ",
-    "title_en": "TEETH",
-    "summary_ru": "CRM",
-    "summary_en": "CRM",
-    "description_ru": "Разработал CRM зуботехнической лаборатории на Python, FastAPI и TypeScript: наряды, производство, платежи, материалы и обновление статусов через чат-бота.\n\nПодключил базу знаний лаборатории через RAG в Open WebUI: по наряду и этапу изготовления подбираются релевантные требования и инструкции, а Qwen3 через Ollama формирует комментарии к заданиям зуботехников.\n\nДля автоматизации процессов запустил ИИ-агентов на локальном сервере клиента. Первый ИИ-агент преобразует свободный текст заявки клиники в черновик наряда. Второй проверяет полноту и противоречия и готовит уточняющие вопросы. Администратор подтверждает наряд в CRM.\n\nАгенты: Ollama + Qwen3 + Open WebUI.",
-    "description_en": "Built a dental laboratory CRM with Python, FastAPI and TypeScript: work orders, production, payments, materials and chatbot-based status updates.\n\nIntegrated the laboratory knowledge base through Open WebUI RAG: relevant requirements and instructions are retrieved for the work order and production stage, then Qwen3 via Ollama generates task comments for dental technicians.\n\nTo automate workflows, I deployed AI agents on the client's local server. The first AI agent turns a clinic's free-form request into a draft work order. The second checks completeness and contradictions and prepares clarification questions. An administrator confirms the order in the CRM.\n\nAgent stack: Ollama + Qwen3 + Open WebUI.",
+    "created_at": "2026-06-08T04:23:12.971572Z",
+    "updated_at": "2026-06-08T04:28:08.471131Z",
+    "id": 22,
+    "slug": "calls",
+    "title_ru": "ЗВОНКИ",
+    "title_en": "CALLS",
+    "summary_ru": "LLM",
+    "summary_en": "LLM",
+    "description_ru": "Настроил для клиента ИИ-сервер, который анализирует звонки, извлекает из них ключевую информацию и автоматически сохраняет её в карточке клиента в «Арбис»",
+    "description_en": "Configured an AI server for the client that analyzes calls, extracts key information, and automatically saves it to the customer profile in Arbis.",
     "stack": [
-      "TypeScript",
       "Python",
-      "Next.js",
-      "FastAPI",
-      "Mantine",
-      "Tailwind CSS",
-      "Ollama",
-      "Qwen3",
-      "Open WebUI"
+      "PHP"
     ],
     "showcase_meta": {
       "project_type": "web",
-      "media_mode": "demo",
-      "visual_variant": "uploaded-media",
+      "media_mode": "screenshots",
+      "visual_variant": "dashboard-light",
       "video_duration": "0:40"
     },
-    "cover_image": "/media/uploads/24/287765dc8eb64b04b43a54e852b7adcd.png",
+    "cover_image": null,
     "preview_video_url": null,
     "repository_url": null,
-    "live_url": "https://dental.maharram.ru/",
+    "live_url": null,
     "page_scene_key": null,
     "seo_title_ru": null,
     "seo_title_en": null,
-    "seo_description_ru": "CRM зуботехнической лаборатории: наряды, производство, RAG-комментарии для техников и ИИ-проверка заявок с подтверждением администратором.",
-    "seo_description_en": "Dental laboratory CRM: work orders, production, RAG-based technician task comments and AI request verification with administrator confirmation.",
+    "seo_description_ru": null,
+    "seo_description_en": null,
     "sort_order": 1,
     "is_featured": true,
     "is_published": true,
-    "media_items": []
+    "media_items": [
+      {
+        "created_at": "2026-06-08T04:41:11.454150Z",
+        "updated_at": "2026-06-08T04:41:11.454150Z",
+        "id": 82,
+        "asset_type": "image",
+        "url": "/media/uploads/0d/f6d0cc090fcb477b81a7738105e20f44.png",
+        "alt_ru": "ЗВОНКИ",
+        "alt_en": "CALLS",
+        "sort_order": 1
+      }
+    ]
   },
   {
     "created_at": "2026-12-02T00:00:00Z",
     "updated_at": "2026-12-02T00:00:00Z",
     "id": 29,
     "slug": "trading-robot",
-    "title_ru": "ТОРГОВЫЙ РОБОТ",
-    "title_en": "TRADING ROBOT",
+    "title_ru": "РОБОТ",
+    "title_en": "ROBOT",
     "summary_ru": "WINDOWS",
     "summary_en": "WINDOWS",
     "description_ru": "Разрабатываю Windows-приложение для сеточной торговли через API Альфа-Инвестиций PRO и Финама. Потоковые котировки и исполнения, независимые сетки по счетам и инструментам, перестроение лимитных заявок после сделок и восстановление состояния после перезапуска.\n\nТехническая реализация: C# / .NET 10 / WPF / SQLite, gRPC для Финама и WebSocket для Альфы. Предусмотрены сверка заявок с брокером, приоритет ручной паузы, журнал операций, лицензирование и обновления. Проект развивается.",
@@ -214,8 +218,8 @@
     "repository_url": null,
     "live_url": null,
     "page_scene_key": null,
-    "seo_title_ru": "Торговый робот для Альфы и Финама / Windows",
-    "seo_title_en": "Alfa and Finam trading robot / Windows",
+    "seo_title_ru": "Робот для Альфы и Финама / Windows",
+    "seo_title_en": "Robot for Alfa and Finam / Windows",
     "seo_description_ru": "Windows-приложение на C# и WPF: сеточная торговля через API Альфы и Финама, потоковые данные, заявки и восстановление состояния.",
     "seo_description_en": "A C# and WPF Windows application: grid trading via Alfa and Finam APIs, streaming data, order handling and state recovery.",
     "sort_order": 2,
@@ -260,52 +264,6 @@
     "media_items": []
   },
   {
-    "created_at": "2026-06-08T04:23:12.971572Z",
-    "updated_at": "2026-06-08T04:28:08.471131Z",
-    "id": 22,
-    "slug": "calls",
-    "title_ru": "ЗВОНКИ",
-    "title_en": "CALLS",
-    "summary_ru": "LLM",
-    "summary_en": "LLM",
-    "description_ru": "Настроил для клиента ИИ-сервер, который анализирует звонки, извлекает из них ключевую информацию и автоматически сохраняет её в карточке клиента в «Арбис»",
-    "description_en": "Configured an AI server for the client that analyzes calls, extracts key information, and automatically saves it to the customer profile in Arbis.",
-    "stack": [
-      "Python",
-      "PHP"
-    ],
-    "showcase_meta": {
-      "project_type": "web",
-      "media_mode": "screenshots",
-      "visual_variant": "dashboard-light",
-      "video_duration": "0:40"
-    },
-    "cover_image": null,
-    "preview_video_url": null,
-    "repository_url": null,
-    "live_url": null,
-    "page_scene_key": null,
-    "seo_title_ru": null,
-    "seo_title_en": null,
-    "seo_description_ru": null,
-    "seo_description_en": null,
-    "sort_order": 3,
-    "is_featured": true,
-    "is_published": true,
-    "media_items": [
-      {
-        "created_at": "2026-06-08T04:41:11.454150Z",
-        "updated_at": "2026-06-08T04:41:11.454150Z",
-        "id": 82,
-        "asset_type": "image",
-        "url": "/media/uploads/0d/f6d0cc090fcb477b81a7738105e20f44.png",
-        "alt_ru": "ЗВОНКИ",
-        "alt_en": "CALLS",
-        "sort_order": 1
-      }
-    ]
-  },
-  {
     "created_at": "2026-09-30T09:55:00Z",
     "updated_at": "2026-12-02T00:00:00Z",
     "id": 28,
@@ -338,7 +296,7 @@
     "seo_title_en": "horecavent.ru / CRM",
     "seo_description_ru": "CRM HorecaVent: файловый сервер, доступ по ролям и объектам, RAG-комментарии к заданиям и проверка отчётов перед отправкой менеджером.",
     "seo_description_en": "HorecaVent CRM: a file server, role- and site-based access, RAG task comments and report verification before a manager sends them.",
-    "sort_order": 4,
+    "sort_order": 3,
     "is_featured": true,
     "is_published": true,
     "media_items": [
@@ -405,6 +363,44 @@
     ]
   },
   {
+    "created_at": "2026-12-04T00:00:00Z",
+    "updated_at": "2026-12-04T00:00:00Z",
+    "id": 30,
+    "slug": "primasoft-updater",
+    "title_ru": "ОБНОВЛЕНИЕ",
+    "title_en": "UPDATES",
+    "summary_ru": "1С",
+    "summary_en": "1C",
+    "description_ru": "Для Primasoft разработал фонового Windows-агента на C# для обновления конфигураций 1С. Обработка проверяет активность поддержки, пароль пользователя и отсутствие других сеансов, получает список релизов с сервера и выбирает следующую версию.\n\nАгент создаёт резервную копию базы, скачивает выбранный релиз по временной HTTPS-ссылке и применяет его штатными командами Конфигуратора. После успешного обновления перезапускает 1С. Этапы, длительность и ошибки сохраняются в локальном JSONL-журнале и передаются на сервер поддержки.\n\nРеализация: C# / .NET 10, обработка на языке 1С и PHP API сайта primasoft.md. Обновление запускается пользователем из 1С и затем выполняется в фоне.",
+    "description_en": "Developed a background C# Windows agent for Primasoft to update 1C configurations. The 1C data processor validates the support subscription, user password and absence of other sessions, requests the server release catalog and selects the next version.\n\nThe agent backs up the database, downloads the selected release through a temporary HTTPS link and applies it with standard Designer batch commands. It restarts 1C after a successful update. Stages, durations and errors are recorded in a local JSONL log and sent to the support server.\n\nImplementation: C# / .NET 10, a 1C data processor and the PHP API of primasoft.md. The user starts the update in 1C; the remaining steps run in the background.",
+    "stack": [
+      "C#",
+      ".NET 10",
+      "1С",
+      "PHP",
+      "HTTP / JSON"
+    ],
+    "showcase_meta": {
+      "project_type": "web",
+      "media_mode": "demo",
+      "visual_variant": "dashboard-light",
+      "video_duration": "0:32"
+    },
+    "cover_image": null,
+    "preview_video_url": null,
+    "repository_url": null,
+    "live_url": "https://primasoft.md/",
+    "page_scene_key": null,
+    "seo_title_ru": "Обновление / 1С — фоновый C#-агент для Primasoft",
+    "seo_title_en": "Updates / 1C — background C# agent for Primasoft",
+    "seo_description_ru": "Автоматизация обновления 1С: проверка доступа, выбор релиза, резервная копия, пакетное обновление и журнал фонового C#-агента.",
+    "seo_description_en": "1C update automation: access checks, release selection, database backup, batch update and background C# agent logging.",
+    "sort_order": 4,
+    "is_featured": true,
+    "is_published": true,
+    "media_items": []
+  },
+  {
     "created_at": "2026-06-04T14:01:24.375709Z",
     "updated_at": "2026-06-04T18:40:56.154297Z",
     "id": 18,
@@ -458,6 +454,48 @@
     ]
   },
   {
+    "created_at": "2026-05-18T18:39:01.488508Z",
+    "updated_at": "2026-12-02T00:00:00Z",
+    "id": 1,
+    "slug": "web-app-demo",
+    "title_ru": "ЗУБЫ",
+    "title_en": "TEETH",
+    "summary_ru": "CRM",
+    "summary_en": "CRM",
+    "description_ru": "Разработал CRM зуботехнической лаборатории на Python, FastAPI и TypeScript: наряды, производство, платежи, материалы и обновление статусов через чат-бота.\n\nПодключил базу знаний лаборатории через RAG в Open WebUI: по наряду и этапу изготовления подбираются релевантные требования и инструкции, а Qwen3 через Ollama формирует комментарии к заданиям зуботехников.\n\nДля автоматизации процессов запустил ИИ-агентов на локальном сервере клиента. Первый ИИ-агент преобразует свободный текст заявки клиники в черновик наряда. Второй проверяет полноту и противоречия и готовит уточняющие вопросы. Администратор подтверждает наряд в CRM.\n\nАгенты: Ollama + Qwen3 + Open WebUI.",
+    "description_en": "Built a dental laboratory CRM with Python, FastAPI and TypeScript: work orders, production, payments, materials and chatbot-based status updates.\n\nIntegrated the laboratory knowledge base through Open WebUI RAG: relevant requirements and instructions are retrieved for the work order and production stage, then Qwen3 via Ollama generates task comments for dental technicians.\n\nTo automate workflows, I deployed AI agents on the client's local server. The first AI agent turns a clinic's free-form request into a draft work order. The second checks completeness and contradictions and prepares clarification questions. An administrator confirms the order in the CRM.\n\nAgent stack: Ollama + Qwen3 + Open WebUI.",
+    "stack": [
+      "TypeScript",
+      "Python",
+      "Next.js",
+      "FastAPI",
+      "Mantine",
+      "Tailwind CSS",
+      "Ollama",
+      "Qwen3",
+      "Open WebUI"
+    ],
+    "showcase_meta": {
+      "project_type": "web",
+      "media_mode": "demo",
+      "visual_variant": "uploaded-media",
+      "video_duration": "0:40"
+    },
+    "cover_image": "/media/uploads/24/287765dc8eb64b04b43a54e852b7adcd.png",
+    "preview_video_url": null,
+    "repository_url": null,
+    "live_url": "https://dental.maharram.ru/",
+    "page_scene_key": null,
+    "seo_title_ru": null,
+    "seo_title_en": null,
+    "seo_description_ru": "CRM зуботехнической лаборатории: наряды, производство, RAG-комментарии для техников и ИИ-проверка заявок с подтверждением администратором.",
+    "seo_description_en": "Dental laboratory CRM: work orders, production, RAG-based technician task comments and AI request verification with administrator confirmation.",
+    "sort_order": 5,
+    "is_featured": true,
+    "is_published": true,
+    "media_items": []
+  },
+  {
     "created_at": "2026-06-18T14:11:19.355804Z",
     "updated_at": "2026-06-18T17:10:27.815931Z",
     "id": 23,
@@ -490,7 +528,7 @@
     "seo_title_en": null,
     "seo_description_ru": null,
     "seo_description_en": null,
-    "sort_order": 5,
+    "sort_order": 6,
     "is_featured": true,
     "is_published": true,
     "media_items": [
@@ -502,51 +540,6 @@
         "url": "/media/uploads/f8/9aa6370bd5864e60b442c0709ed27d88.png",
         "alt_ru": "Радиодетали",
         "alt_en": "Radio components",
-        "sort_order": 1
-      }
-    ]
-  },
-  {
-    "created_at": "2026-06-18T14:33:38.491531Z",
-    "updated_at": "2026-06-18T15:28:30.317955Z",
-    "id": 24,
-    "slug": "electronic-components",
-    "title_ru": "tmelectronics.ru",
-    "title_en": "tmelectronics.ru",
-    "summary_ru": "МАГАЗИН",
-    "summary_en": "SHOP",
-    "description_ru": "Модернизировал Tmelectronics.ru: новая верстка, бонусы, доставка, обмен с API партнеров и CRM, оптимизация запросов и исправление ошибок.",
-    "description_en": "Modernized Tmelectronics.ru: new layout, loyalty points, delivery, partner API and CRM integration, query optimization and bug fixes.",
-    "stack": [
-      "PHP"
-    ],
-    "showcase_meta": {
-      "project_type": "web",
-      "media_mode": "screenshots",
-      "visual_variant": "dashboard-light",
-      "video_duration": "0:40"
-    },
-    "cover_image": null,
-    "preview_video_url": null,
-    "repository_url": null,
-    "live_url": "https://tmelectronics.ru/",
-    "page_scene_key": null,
-    "seo_title_ru": null,
-    "seo_title_en": null,
-    "seo_description_ru": null,
-    "seo_description_en": null,
-    "sort_order": 6,
-    "is_featured": true,
-    "is_published": true,
-    "media_items": [
-      {
-        "created_at": "2026-06-18T15:28:30.317955Z",
-        "updated_at": "2026-06-18T15:28:30.317955Z",
-        "id": 94,
-        "asset_type": "image",
-        "url": "/media/uploads/10/626ee8718012427e9afc4c71fb9a1f01.png",
-        "alt_ru": "Электронные компоненты",
-        "alt_en": "Electronic components",
         "sort_order": 1
       }
     ]
@@ -698,6 +691,51 @@
     ]
   },
   {
+    "created_at": "2026-06-18T14:33:38.491531Z",
+    "updated_at": "2026-06-18T15:28:30.317955Z",
+    "id": 24,
+    "slug": "electronic-components",
+    "title_ru": "tmelectronics.ru",
+    "title_en": "tmelectronics.ru",
+    "summary_ru": "МАГАЗИН",
+    "summary_en": "SHOP",
+    "description_ru": "Модернизировал Tmelectronics.ru: новая верстка, бонусы, доставка, обмен с API партнеров и CRM, оптимизация запросов и исправление ошибок.",
+    "description_en": "Modernized Tmelectronics.ru: new layout, loyalty points, delivery, partner API and CRM integration, query optimization and bug fixes.",
+    "stack": [
+      "PHP"
+    ],
+    "showcase_meta": {
+      "project_type": "web",
+      "media_mode": "screenshots",
+      "visual_variant": "dashboard-light",
+      "video_duration": "0:40"
+    },
+    "cover_image": null,
+    "preview_video_url": null,
+    "repository_url": null,
+    "live_url": "https://tmelectronics.ru/",
+    "page_scene_key": null,
+    "seo_title_ru": null,
+    "seo_title_en": null,
+    "seo_description_ru": null,
+    "seo_description_en": null,
+    "sort_order": 7,
+    "is_featured": true,
+    "is_published": true,
+    "media_items": [
+      {
+        "created_at": "2026-06-18T15:28:30.317955Z",
+        "updated_at": "2026-06-18T15:28:30.317955Z",
+        "id": 94,
+        "asset_type": "image",
+        "url": "/media/uploads/10/626ee8718012427e9afc4c71fb9a1f01.png",
+        "alt_ru": "Электронные компоненты",
+        "alt_en": "Electronic components",
+        "sort_order": 1
+      }
+    ]
+  },
+  {
     "created_at": "2026-06-18T14:50:50.806572Z",
     "updated_at": "2026-06-18T17:09:07.922021Z",
     "id": 25,
@@ -727,7 +765,7 @@
     "seo_title_en": null,
     "seo_description_ru": null,
     "seo_description_en": null,
-    "sort_order": 7,
+    "sort_order": 8,
     "is_featured": true,
     "is_published": true,
     "media_items": [
@@ -772,7 +810,7 @@
     "seo_title_en": null,
     "seo_description_ru": null,
     "seo_description_en": null,
-    "sort_order": 8,
+    "sort_order": 9,
     "is_featured": true,
     "is_published": true,
     "media_items": [

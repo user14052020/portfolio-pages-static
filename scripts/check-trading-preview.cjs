@@ -66,7 +66,8 @@ assert.ok(read('project-previews/trading-robot.css').includes('prefers-reduced-m
 assert.ok(read('project-previews/trading-robot.css').includes('@container trading (max-width:600px)'));
 for(const file of ['data/projects.json','data/live-projects.json','api/v1/projects/index.html']){
   const projects=JSON.parse(read(file));const web=projects.filter(p=>p.showcase_meta.project_type==='web').sort((a,b)=>a.sort_order-b.sort_order);
-  assert.equal(web[0].slug,'web-app-demo');assert.equal(web[1].slug,'trading-robot');assert.equal(web[2].slug,'calls');
+  assert.equal(web[0].slug,'calls');assert.equal(web[1].slug,'trading-robot');assert.equal(web[2].slug,'work-schedule-crm');
+  assert.equal(web[1].title_ru,'РОБОТ');assert.equal(web[1].title_en,'ROBOT');
   const robot=web[1];assert.equal(robot.live_url,null);assert.equal(robot.repository_url,null);assert.ok(robot.stack.includes('C#'));assert.ok(robot.stack.includes('WPF'));
   assert.ok(robot.description_ru.startsWith('Разрабатываю'));
   assert.equal(new Set(projects.map(p=>p.id)).size,projects.length);
@@ -89,7 +90,7 @@ for(const file of ['index.html','404.html']){
   assert.equal(lists.length,1);
   const web=lists[0].filter(p=>p.showcase_meta.project_type==='web');
   assert.equal(web[1].slug,'trading-robot','Initial hydration keeps the robot in second position');
-  assert.equal(web[2].slug,'calls');
+  assert.equal(web[0].slug,'calls');assert.equal(web[2].slug,'work-schedule-crm');
   const chunk=read('_next/static/chunks/'+[...new Set(html.match(/app\/page-[a-f0-9]+\.js/g))][0]);
   assert.ok(chunk.includes('"trading-robot"===n.slug?(0,r.jsx)("trading-robot-preview",{locale:a,description:m})'));
 }

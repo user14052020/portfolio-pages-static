@@ -86,7 +86,7 @@ assert.ok(moduleSource.includes('disconnectedCallback()'));
 
 for (const file of ['index.html', '404.html']) {
   const html = read(file);
-  assert.equal((html.match(/<dental-crm-preview\b/g) || []).length, 1);
+  assert.equal((html.match(/<calls-llm-preview\b/g) || []).length, 1, 'The first project is Calls');
   assert.ok(html.includes('src="/project-previews/dental-crm.js?v=9"'));
   assert.ok(html.includes('href="/project-previews/dental-host.css?v=2"'));
   const chunks = [...new Set(html.match(/app\/page-[a-f0-9]+\.js/g))];

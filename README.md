@@ -35,9 +35,36 @@ Run the offline integrity checks with Node.js:
 node scripts/check-dental-preview.cjs
 ```
 
+## Project Order And Primasoft Updater
+
+The software carousel starts with Calls, Robot, HorecaVent, Primasoft Updater,
+and Dental CRM, followed by the remaining stores in their existing order.
+The updater intentionally belongs to this carousel (`project_type: web`) to
+keep the requested position; its visible subtitle remains `1С` / `1C`.
+The trading project's title is now `РОБОТ` / `ROBOT`; its slug is unchanged.
+Initial server markup, Flight data, JSON catalogs and individual API records
+must use the same project order. The hero skills include C++ immediately after C#.
+
+The new `primasoft-updater` project uses `updater-1c-preview` and four animated
+stages based on the client project's source and documentation: preflight
+checks, selecting the next release, a database backup, and the background
+C# agent's batch update. Inactive support and failed-backup scenarios stop
+before any configuration change. Versions and files are illustrative; the
+preview does not access a database, download a release or launch 1C.
+
+Keep `updater-1c.js`, `updater-1c.css`, `updater-host.css` and the
+`Updater1cPreview.tsx` wrapper synchronized with the canonical frontend.
+The description and client website link stay above the diagram. Keyboard,
+hover and tap selection, replay, reduced motion and offscreen playback
+suspension follow the existing preview pattern. No application build is needed.
+
+```powershell
+node scripts/check-updater-preview.cjs
+```
+
 ## Calls / LLM Showcase
 
-All eleven animated project previews share `project-previews/preview-styles.js`.
+All animated project previews share `project-previews/preview-styles.js`.
 Shadow-root stylesheets are retained across renders. An inline paint gate keeps
 content hidden and unfocusable until every required stylesheet has loaded, with
 a bounded loading placeholder and an explicit retry state on network errors.
@@ -275,7 +302,8 @@ The role selector filters fictional local materials; it is not a real access API
 ## Trading Robot / Windows
 
 `trading-robot` is the second project in the upper software carousel, after
-Dental CRM and before Calls / LLM. It presents the ongoing C#/.NET 10/WPF/SQLite
+Calls / LLM and before HorecaVent, with the title `РОБОТ` / `ROBOT`.
+It presents the ongoing C#/.NET 10/WPF/SQLite
 project with Finam gRPC and Alfa PRO WebSocket adapters. Four animated scenes
 show broker adapters, a limit-order grid, confirmed fills/cancellation/rebuilding,
 and state reconciliation with manual-pause priority. Values and accounts are
