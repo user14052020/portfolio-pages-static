@@ -1,6 +1,6 @@
 import { ICONS } from './tm-icons.js';
 import { renderPreview, stopPreviewLoading } from './preview-styles.js?v=2';
-import { projectHeading, projectSummary, DIAGRAM_STYLESHEET } from './project-diagram.js?v=9';
+import { projectHeading, projectSummary, DIAGRAM_STYLESHEET } from './project-diagram.js?v=10';
 
 const CSS = new URL('./trading-robot.css?v=1', import.meta.url).href;
 const DURATION = 10000;

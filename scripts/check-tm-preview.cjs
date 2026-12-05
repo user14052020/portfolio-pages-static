@@ -13,7 +13,7 @@ const context = vm.createContext({
 });
 vm.runInContext(source.replace("import { ICONS } from './tm-icons.js';", icons.replace('export const ICONS', 'const ICONS'))
   .replace("import { renderPreview, stopPreviewLoading } from './preview-styles.js?v=2';", 'const renderPreview = (root, urls, markup) => { root.innerHTML = markup; }; const stopPreviewLoading = () => {};')
-  .replace("import { projectHeading, projectSummary, DIAGRAM_STYLESHEET } from './project-diagram.js?v=9';", require('./project-diagram-fixture.cjs'))
+  .replace("import { projectHeading, projectSummary, DIAGRAM_STYLESHEET } from './project-diagram.js?v=10';", require('./project-diagram-fixture.cjs'))
   .replaceAll('import.meta.url', "'https://example.com/project-previews/tm-electronics.js'")
   + '\nthis.Preview=TmElectronicsPreview;this.escapeHtml=escape;', context);
 const preview = new context.Preview();
@@ -101,7 +101,7 @@ const arrowRule = css.match(/\.bridge span \{([^}]+)\}/)[1];
 assert.ok(arrowRule.includes('display:grid;place-items:center;width:20px;height:20px'), 'The arrow box must not gain a text baseline gap at mobile breakpoints');
 assert.ok(source.includes("new URL('./tm-electronics.css?v=1'"), 'Invalidate the cached connector stylesheet');
 for (const file of ['index.html', '404.html']) {
-  const html = read(file); assert.ok(html.includes('src="/project-previews/tm-electronics.js?v=9"'));
+  const html = read(file); assert.ok(html.includes('src="/project-previews/tm-electronics.js?v=10"'));
   const chunks = [...new Set(html.match(/app\/page-[a-f0-9]+\.js/g))]; assert.equal(chunks.length, 1);
   const chunk = read('_next/static/chunks/' + chunks[0]);
   assert.equal(chunks[0], `app/page-${crypto.createHash('sha256').update(chunk).digest('hex').slice(0, 16)}.js`);

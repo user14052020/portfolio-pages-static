@@ -10,7 +10,7 @@ const context = vm.createContext({ HTMLElement: class { attachShadow() {} }, cus
 vm.runInContext(source.replace("import { ICONS } from './tm-icons.js';", read('project-previews/tm-icons.js').replace('export const ICONS', 'const ICONS'))
   .replace("import { CONTRACT_ICONS } from './contracts-icons.js';", read('project-previews/contracts-icons.js').replace('export const CONTRACT_ICONS', 'const CONTRACT_ICONS'))
   .replace("import { renderPreview, stopPreviewLoading } from './preview-styles.js?v=2';", 'const renderPreview = () => {}; const stopPreviewLoading = () => {};')
-  .replace("import { projectHeading, projectSummary, DIAGRAM_STYLESHEET } from './project-diagram.js?v=9';", require('./project-diagram-fixture.cjs'))
+  .replace("import { projectHeading, projectSummary, DIAGRAM_STYLESHEET } from './project-diagram.js?v=10';", require('./project-diagram-fixture.cjs'))
   .replace("new URL('./contracts-1c.css?v=1', import.meta.url).href", "'contracts-1c.css'")
   + '\nthis.Preview = Contracts1cPreview; this.invoices = INVOICES; this.layouts = LAYOUTS; this.total = total; this.heading = projectHeading;', context);
 assert.equal(context.heading('contracts').match(/<svg /g).length, 4);
@@ -87,7 +87,7 @@ assert.ok(canonical.includes('project.slug === "buh-contracts-templates"'));
 assert.ok(canonical.includes('<Contracts1cPreview locale={locale} description={projectDescription} />'));
 for (const file of ['index.html', '404.html']) {
   const html = read(file);
-  assert.ok(html.includes('src="/project-previews/contracts-1c.js?v=3"'));
+  assert.ok(html.includes('src="/project-previews/contracts-1c.js?v=4"'));
   assert.ok(html.includes('contracts-host.css?v=1'));
   const chunkPath = [...new Set(html.match(/app\/page-[a-f0-9]+\.js/g))];
   assert.equal(chunkPath.length, 1);

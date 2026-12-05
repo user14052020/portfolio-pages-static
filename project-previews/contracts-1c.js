@@ -1,7 +1,7 @@
 import { ICONS } from './tm-icons.js';
 import { CONTRACT_ICONS } from './contracts-icons.js';
 import { renderPreview, stopPreviewLoading } from './preview-styles.js?v=2';
-import { projectHeading, projectSummary, DIAGRAM_STYLESHEET } from './project-diagram.js?v=9';
+import { projectHeading, projectSummary, DIAGRAM_STYLESHEET } from './project-diagram.js?v=10';
 
 const CSS = new URL('./contracts-1c.css?v=1', import.meta.url).href;
 const DURATION = 12000;

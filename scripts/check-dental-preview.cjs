@@ -22,7 +22,7 @@ vm.runInContext(
   moduleSource.replace("import { ICONS } from './dental-icons.js';", icons.replace('export const ICONS', 'const ICONS'))
     .replace("import './crm-agents.js?v=8';", '')
     .replace("import { renderPreview, stopPreviewLoading } from './preview-styles.js?v=2';", 'const renderPreview = (root, urls, markup) => { root.innerHTML = markup; }; const stopPreviewLoading = () => {};')
-    .replace("import { projectHeading, projectSummary, DIAGRAM_STYLESHEET } from './project-diagram.js?v=9';", require('./project-diagram-fixture.cjs'))
+    .replace("import { projectHeading, projectSummary, DIAGRAM_STYLESHEET } from './project-diagram.js?v=10';", require('./project-diagram-fixture.cjs'))
     .replaceAll('import.meta.url', "'https://example.com/project-previews/dental-crm.js'")
     + '\nthis.Preview = DentalCrmPreview; this.escapeText = esc;',
   context,
@@ -87,7 +87,7 @@ assert.ok(moduleSource.includes('disconnectedCallback()'));
 for (const file of ['index.html', '404.html']) {
   const html = read(file);
   assert.equal((html.match(/<calls-llm-preview\b/g) || []).length, 1, 'The first project is Calls');
-  assert.ok(html.includes('src="/project-previews/dental-crm.js?v=13"'));
+  assert.ok(html.includes('src="/project-previews/dental-crm.js?v=14"'));
   assert.ok(html.includes('href="/project-previews/dental-host.css?v=2"'));
   const chunks = [...new Set(html.match(/app\/page-[a-f0-9]+\.js/g))];
   assert.equal(chunks.length, 1);
