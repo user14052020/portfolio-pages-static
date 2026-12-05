@@ -5,7 +5,7 @@ const context=vm.createContext({HTMLElement:class{attachShadow(){}},customElemen
 vm.runInContext(source
   .replace("import { ICONS } from './tm-icons.js';",read('project-previews/tm-icons.js').replace('export const ICONS','const ICONS'))
   .replace("import { renderPreview, stopPreviewLoading } from './preview-styles.js?v=2';",'const renderPreview=(root,urls,markup)=>{root.innerHTML=markup;};const stopPreviewLoading=()=>{};')
-  .replace("import { projectHeading, projectSummary, DIAGRAM_STYLESHEET } from './project-diagram.js?v=8';",require('./project-diagram-fixture.cjs'))
+  .replace("import { projectHeading, projectSummary, DIAGRAM_STYLESHEET } from './project-diagram.js?v=9';",require('./project-diagram-fixture.cjs'))
   .replaceAll('import.meta.url',"'https://example.com/updater-1c.js'")+'\nthis.Preview=Updater1cPreview;',context);
 const preview=new context.Preview(),attrs={locale:'ru',description:'<script>test</script>'};
 preview.getAttribute=key=>attrs[key]||null;preview.shadowRoot={querySelector:()=>null};preview.style={setProperty(){}};
@@ -45,7 +45,7 @@ for(const file of ['data/projects.json','data/live-projects.json','api/v1/projec
   for(const p of web)assert.deepEqual(JSON.parse(read(`api/v1/projects/${p.slug}/index.html`)),p);
 }
 for(const file of ['index.html','404.html']){
-  const html=read(file);assert.ok(html.includes('data-project="calls"'));assert.ok(html.includes('<calls-llm-preview'));assert.ok(html.includes('updater-1c.js?v=2'));
+  const html=read(file);assert.ok(html.includes('data-project="calls"'));assert.ok(html.includes('<calls-llm-preview'));assert.ok(html.includes('updater-1c.js?v=3'));
   assert.ok(html.includes('>C#</span>'));assert.ok(html.includes('>C++</span>'));
   const entries=[...html.matchAll(/<script>self\.__next_f\.push\((.*?)\)<\/script>/gs)].map(m=>JSON.parse(m[1])).filter(v=>v[0]===1&&typeof v[1]==='string');
   const lists=[],settings=[];

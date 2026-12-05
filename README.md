@@ -317,3 +317,5 @@ presentation CSS uses version 6 to retain full-width layout for the new element.
 Run `node scripts/check-trading-preview.cjs` with the other preview checks.
 
 HorecaVent has five stages: Google Sheets → CRM → File server → Knowledge base → Tasks and reports. The knowledge base stage shows the RAG task preparation workflow separately from report processing. The file server has a separate interactive access-role demo.
+
+Local project preview canvases share a 1050 px height with internal scrolling. CRM story panels use a stable 660 px viewport. HorecaVent Knowledge base includes a four-step local RAG example (HV-204 task → relevant documents → model context → CRM instruction), with manual controls, autoplay, reduced-motion support and offscreen/hidden-tab pausing.

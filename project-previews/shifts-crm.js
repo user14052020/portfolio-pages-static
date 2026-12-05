@@ -1,7 +1,7 @@
 import { ICONS } from './shifts-icons.js';
-import './crm-agents.js?v=6';
+import './crm-agents.js?v=7';
 import { renderPreview, stopPreviewLoading } from './preview-styles.js?v=2';
-import { projectHeading, projectSummary, DIAGRAM_STYLESHEET } from './project-diagram.js?v=8';
+import { projectHeading, projectSummary, DIAGRAM_STYLESHEET } from './project-diagram.js?v=9';
 
 const STYLESHEET = new URL('./shifts-crm.css?v=1', import.meta.url).href;
 const STAGES_STYLESHEET = new URL('./crm-stages.css?v=4', import.meta.url).href;

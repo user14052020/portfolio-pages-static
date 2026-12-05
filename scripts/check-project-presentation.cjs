@@ -41,5 +41,5 @@ for (const file of ['project-presentation.css', 'project-diagram.css']) {
   assert.equal(read('project-previews/' + file), fs.readFileSync(path.resolve(root, '../apps/frontend/public/project-previews/' + file), 'utf8'));
 }
 assert.ok(read('project-previews/project-diagram.css').includes('--diagram-line: var(--project-divider)'));
-assert.ok(read('project-previews/project-diagram.js').includes('project-diagram.css?v=4'));
+assert.ok(read('project-previews/project-diagram.js').includes('project-diagram.css?v=5'));
 console.log(`${projects.length} unique accessible palettes, full-width layout, SSR parity, and cache versions passed.`);

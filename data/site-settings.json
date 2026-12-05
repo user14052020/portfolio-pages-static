@@ -56,18 +56,18 @@
       "MOTION"
     ],
     "hero_title_rotating_items_ru": [
+      "ИИ-агентов",
       "сайты",
       "приложения",
       "анимацию",
-      "промо-видео",
-      "ИИ-агенты"
+      "промо-видео"
     ],
     "hero_title_rotating_items_en": [
+      "AI agents",
       "websites",
       "apps",
       "animation",
-      "video",
-      "AI agents"
+      "video"
     ],
     "hero_title_rotating_interval_ms": 3600,
     "hero_title_rotating_animation_ms": 1600,
@@ -138,21 +138,5 @@
   },
   "chat_bot_enabled": false,
   "message_cooldown_seconds": 5,
-  "try_other_style_cooldown_seconds": 60,
-  "hero_title_rotating_items_ru": [
-    "ИИ-агентов",
-    "сайты",
-    "мобильные приложения",
-    "десктопные приложения",
-    "3D-анимацию",
-    "графический дизайн для видео"
-  ],
-  "hero_title_rotating_items_en": [
-    "AI agents",
-    "websites",
-    "mobile apps",
-    "desktop apps",
-    "3D animation",
-    "video graphics"
-  ]
+  "try_other_style_cooldown_seconds": 60
 }

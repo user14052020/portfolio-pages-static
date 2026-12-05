@@ -104,3 +104,7 @@
 .ef-bridge svg { background: var(--project-bg); color: var(--project-title); }
 .crm-window, .arbis-window, .app-window, .detail-window { border-radius: 0; border-inline: 0; box-shadow: none; }
 @media (max-width: 600px) { :host { --presentation-gutter: 16px; } }
+
+/* Keep the showcase footprint stable while scenes and story stages change. */
+.preview { box-sizing:border-box; height:1050px; overflow:auto; overflow-anchor:none; scrollbar-width:thin; }
+.preview .workflow-stage { box-sizing:border-box; height:660px; min-height:660px; overflow:auto; overflow-anchor:none; scrollbar-width:thin; }

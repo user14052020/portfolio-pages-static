@@ -1,7 +1,7 @@
 import { ICONS } from './dental-icons.js';
 import { renderPreview, stopPreviewLoading } from './preview-styles.js?v=2';
 
-const STYLESHEET = new URL('./crm-agents.css?v=2', import.meta.url).href;
+const STYLESHEET = new URL('./crm-agents.css?v=3', import.meta.url).href;
 const STEP_MS = 2200;
 const escape = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'})[char]);
 const icon = name => ICONS[name] || '';
@@ -36,10 +36,11 @@ class CrmAgentWorkflow extends HTMLElement {
   }
 
   get english() { return this.getAttribute('locale') === 'en'; }
+  get knowledge() { return this.getAttribute('view') === 'knowledge'; }
   get dental() { return this.getAttribute('project') !== 'horecavent'; }
   text(ru, en) { return this.english ? en : ru; }
   get issue() {
-    if (this.corrected) return '';
+    if (this.knowledge || this.corrected) return '';
     if (!this.dental) return this.text('Нет фото после работ. Добавьте его к объекту.', 'The after-work photo is missing. Attach it to the site record.');
     return this.conflict
       ? this.text('В заявке A2, в примечании A3. Какой цвет согласован?', 'The request says A2, but the note says A3. Which shade is approved?')
@@ -51,7 +52,7 @@ class CrmAgentWorkflow extends HTMLElement {
     const options = {signal:this.abort.signal};
     this.motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     this.wanted = !this.motion.matches;
-    if (this.motion.matches) this.select(2, false);
+    if (this.motion.matches) this.select(this.knowledge ? 3 : 2, false);
     this.shadowRoot.addEventListener('click', event => {
       const button = event.target.closest('button');
       if (!button) return;
@@ -93,6 +94,12 @@ class CrmAgentWorkflow extends HTMLElement {
 
   select(stage, manual = true) {
     if (!Number.isInteger(stage) || stage < 0 || stage > 3) return;
+    if (this.knowledge) {
+      this.stage = stage; this.elapsed = 0;
+      if (manual || stage === 3) this.wanted = false;
+      if (this.isConnected && this.abort) { this.updateKnowledge(); this.syncClock(); }
+      return;
+    }
     if (stage >= 1 && !this.draftRuns) this.draftRuns = 1;
     if (stage >= 2 && this.checkedRevision !== this.revision) {
       this.checkRuns++;
@@ -122,6 +129,7 @@ class CrmAgentWorkflow extends HTMLElement {
   }
 
   restart() {
+    if (this.knowledge) { this.wanted = !this.motion.matches; this.select(this.motion.matches ? 3 : 0, false); return; }
     this.corrected = false;
     this.confirmed = false;
     this.draftRuns = 0;
@@ -148,7 +156,8 @@ class CrmAgentWorkflow extends HTMLElement {
 
   render() {
     if (this.getAttribute('view') === 'knowledge') {
-      renderPreview(this.shadowRoot, [STYLESHEET], `<section class="agents"><header class="agents-header"><h3>${this.text('От задания — к проверенному отчёту', 'From a task to a verified report')}</h3></header>${this.knowledgeFlow()}</section>`, this.english);
+      renderPreview(this.shadowRoot, [STYLESHEET], `<section class="agents"><header class="agents-header"><h3>${this.text('От задания — к инструкции из базы знаний', 'From a task to a knowledge-based instruction')}</h3></header>${this.knowledgeFlow()}${this.knowledgeExample()}</section>`, this.english);
+      this.updateKnowledge();
       return;
     }
     if (this.getAttribute('view') === 'storage') {
@@ -183,7 +192,31 @@ class CrmAgentWorkflow extends HTMLElement {
       ['report', 'Qwen3 · Ollama', 'Qwen3 · Ollama', 'Генерация по найденным материалам', 'Generate from retrieved context'],
       ['briefcase', 'Задание в CRM', 'CRM assignment', 'Комментарий по конкретному объекту', 'A site-specific task comment'],
     ];
-    return `<section class="knowledge" aria-label="${this.text('Комментарии к заданиям по базе знаний', 'Knowledge-based task comments')}"><h4>${this.text('Подготовка заданий · техническая схема RAG', 'Task preparation · RAG technical workflow')}</h4><ol class="knowledge-grid">${steps.map(([glyph,ru,en,copyRu,copyEn],index)=>`<li><div class="knowledge-node"><span class="node-icon">${icon(glyph)}</span><span class="node-copy"><strong>${this.text(ru,en)}</strong><span>${this.text(copyRu,copyEn)}</span></span></div>${index<3?`<span class="knowledge-wire" aria-hidden="true"><i></i>${icon('right')}</span>`:''}</li>`).join('')}</ol></section>`;
+    return `<section class="knowledge" aria-label="${this.text('Комментарии к заданиям по базе знаний', 'Knowledge-based task comments')}"><h4>${this.text('Подготовка заданий · техническая схема RAG', 'Task preparation · RAG technical workflow')}</h4><ol class="knowledge-grid">${steps.map(([glyph,ru,en,copyRu,copyEn],index)=>`<li><${this.knowledge ? `button type="button" data-stage="${index}" aria-pressed="false"` : 'div'} class="knowledge-node"><span class="node-icon">${icon(glyph)}</span><span class="node-copy"><strong>${this.text(ru,en)}</strong><span>${this.text(copyRu,copyEn)}</span></span></${this.knowledge ? 'button' : 'div'}>${index<3?`<span class="knowledge-wire" aria-hidden="true"><i></i>${icon('right')}</span>`:''}</li>`).join('')}</ol></section>`;
+  }
+
+  knowledgeExample() {
+    return `<section class="rag-example" aria-label="${this.text('Пример поиска в базе знаний', 'Knowledge retrieval example')}"><header class="bench-header"><strong>${this.text('Объект HV-204 · Кафе «Маяк»', 'Site HV-204 · Beacon Cafe')}</strong><span class="sample">${this.text('Локальный пример', 'Local example')}</span></header><div class="rag-cards">
+      <article data-rag-card="0"><small>01 · ${this.text('Задание из CRM', 'CRM task')}</small><h4>${this.text('Очистить вытяжку кухни', 'Clean the kitchen exhaust')}</h4><p>${this.text('Ночная смена, 6 часов. Объект работает до 23:00. Нужна инструкция для бригады.', 'Night shift, 6 hours. The site closes at 23:00. The crew needs instructions.')}</p><span class="rag-tag">HV-204 · CRM</span></article>
+      <article data-rag-card="1"><small>02 · RAG / Open WebUI</small><h4>${this.text('Поиск по смыслу', 'Semantic search')}</h4><p>${this.text('Запрос: «очистка вытяжки кухни, ночной доступ, фотофиксация». Поиск по инструкциям и карточке объекта.', 'Query: “kitchen exhaust cleaning, night access, photo evidence”. Search instructions and the site record.')}</p><ul><li>${this.text('Регламент вентиляции · § 4.2', 'Ventilation procedure · § 4.2')}</li><li>${this.text('Карточка HV-204 · Доступ', 'HV-204 record · Access')}</li></ul></article>
+      <article data-rag-card="2"><small>03 · Qwen3 / Ollama</small><h4>${this.text('Контекст для модели', 'Context for the model')}</h4><blockquote>${this.text('«До начала работ обесточить оборудование. Сделать фото до и после очистки».', '“Isolate power before work. Take photos before and after cleaning.”')}</blockquote><blockquote>${this.text('«Вход через служебный вход после 23:00, доступ согласовать с Мариной».', '“Use the service entrance after 23:00; arrange access with Marina.”')}</blockquote></article>
+      <article data-rag-card="3"><small>04 · ${this.text('Комментарий в CRM', 'CRM comment')}</small><h4>${this.text('Инструкция для бригады', 'Crew instructions')}</h4><p>${this.text('После 23:00 согласуйте вход с Мариной. Обесточьте вытяжку перед очисткой. Приложите фото до и после работ.', 'After 23:00, arrange access with Marina. Isolate exhaust power before cleaning. Attach before and after photos.')}</p><span class="rag-tag">${this.text('Источники: регламент § 4.2 + HV-204', 'Sources: procedure § 4.2 + HV-204')}</span><p>${this.text('Менеджер проверяет комментарий перед передачей бригаде.', 'The manager reviews the comment before sharing it with the crew.')}</p></article>
+    </div><footer class="bench-footer"><span data-rag-status role="status" aria-live="polite"></span><div class="controls"><button type="button" class="tool" data-action="restart" aria-label="${this.text('Повторить пример', 'Restart example')}">${icon('left')}</button><button type="button" class="tool" data-action="play"></button><button type="button" class="tool" data-action="next" aria-label="${this.text('Следующий шаг', 'Next step')}">${icon('right')}</button></div></footer></section>`;
+  }
+
+  updateKnowledge() {
+    const panel = this.shadowRoot.querySelector('[data-rag-status]');
+    if (!panel) return;
+    this.shadowRoot.querySelectorAll('[data-stage]').forEach((button,index) => {
+      button.setAttribute('aria-pressed', String(index === this.stage));
+      button.dataset.state = index === this.stage ? 'active' : index < this.stage ? 'done' : 'pending';
+    });
+    this.shadowRoot.querySelectorAll('[data-rag-card]').forEach((card,index) => {
+      card.dataset.state = index === this.stage ? 'active' : index < this.stage ? 'done' : 'pending';
+      card.setAttribute('aria-current', String(index === this.stage));
+    });
+    panel.textContent = this.text(['Задание передано в поиск', 'Найдены два подходящих источника', 'Фрагменты переданы модели вместе с заданием', 'Комментарий подготовлен для проверки менеджером'][this.stage], ['Task sent to retrieval', 'Two relevant sources found', 'Passages sent to the model with the task', 'Comment ready for manager review'][this.stage]);
+    this.updateControls();
   }
 
   storageFlow() {
@@ -258,7 +291,7 @@ class CrmAgentWorkflow extends HTMLElement {
   updateControls() {
     const play = this.shadowRoot.querySelector('[data-action="play"]');
     if (!play) return;
-    const blocked = (this.stage === 2 && !!this.issue) || this.stage === 3;
+    const blocked = (!this.knowledge && this.stage === 2 && !!this.issue) || this.stage === 3;
     const label = this.wanted ? this.text('Остановить схему', 'Pause workflow') : this.text('Продолжить схему', 'Play workflow');
     play.innerHTML = icon(this.wanted ? 'pause' : 'play');
     play.setAttribute('aria-label', label);
@@ -269,7 +302,7 @@ class CrmAgentWorkflow extends HTMLElement {
 
   syncClock() {
     const ready = this.shadowRoot.querySelector('[data-preview-content]');
-    const run = !!ready && !ready.hidden && this.wanted && !['storage','knowledge'].includes(this.getAttribute('view')) && this.visible && !document.hidden && this.isConnected && !(this.stage === 2 && this.issue) && this.stage < 3;
+    const run = !!ready && !ready.hidden && this.wanted && this.getAttribute('view') !== 'storage' && this.visible && !document.hidden && this.isConnected && !(this.stage === 2 && this.issue) && this.stage < 3;
     this.setAttribute('data-running', String(run));
     if (run === this.running) return;
     this.running = run;
