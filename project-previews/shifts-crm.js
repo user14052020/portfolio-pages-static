@@ -195,10 +195,10 @@ class ShiftsCrmPreview extends HTMLElement {
     this.setPlaying(false);
     this.storyStage = index;
     if ([0,2,3,4].includes(index)) { this.renderStage(); return; }
-    this.accessRole = 'manager';
     this.index = 0;
     this.elapsed = 0;
-    this.render();
+    this.renderScene(false);
+    this.renderStage();
   }
 
   heading(title, subtitle, actions = '') {

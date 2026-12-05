@@ -34,7 +34,7 @@ for(const [name,className,project,agentIndex] of [['dental','DentalCrmPreview','
   preview.setPlaying=value=>{preview.requestedPlay=value;};
   preview.motion={matches:true};
   preview.style={setProperty(){}};
-  if(name==='shifts') preview.render=()=>preview.renderStage();
+  if(name==='shifts') preview.render=()=>{throw new Error('Stage navigation must preserve the story DOM and browser scroll anchor');};
   preview.onClick({target:{closest:key=>key==='button[data-story]'?{dataset:{story:String(agentIndex)}}:null}});
   assert.equal(preview.storyStage,agentIndex);
   assert.equal(preview.requestedPlay,false,'Regular CRM autoplay stops on the AI stage');
