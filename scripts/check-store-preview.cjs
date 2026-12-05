@@ -59,3 +59,13 @@ for (const file of ['furniture-1c.js', 'furniture-1c.css']) {
 }
 assert.ok(read('project-previews/tm-host.css').includes('flex-wrap:wrap;overflow:visible;'), 'Long domain and subtitle wrap instead of clipping');
 console.log('Project domain titles and website links checks passed.');
+
+const diagramCss = fs.readFileSync(path.join(root, 'project-previews/project-diagram.css'), 'utf8');
+for (const rule of ['width: 160px', 'min-width: 160px', 'height: 44px', 'box-sizing: border-box']) {
+  assert.ok(diagramCss.includes(rule), `Consistent project action geometry: ${rule}`);
+}
+for (const name of ['furniture-1c', 'eicom-shop', 'tm-electronics', 'updater-1c']) {
+  const source = fs.readFileSync(path.join(root, `project-previews/${name}.js`), 'utf8');
+  assert.ok(source.includes('Открыть сайт'), `${name} uses the standard client website label`);
+  assert.ok(!source.includes('Сайт клиента'), `${name} has no old client website label`);
+}

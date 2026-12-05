@@ -1,6 +1,6 @@
 import { ICONS } from './tm-icons.js';
 import { renderPreview, stopPreviewLoading } from './preview-styles.js?v=2';
-import { projectHeading, projectSummary, DIAGRAM_STYLESHEET } from './project-diagram.js?v=4';
+import { projectHeading, projectSummary, DIAGRAM_STYLESHEET } from './project-diagram.js?v=8';
 
 const CSS = new URL('./trading-robot.css?v=1', import.meta.url).href;
 const DURATION = 10000;
@@ -63,7 +63,7 @@ class TradingRobotPreview extends HTMLElement {
   }
   render(){
     renderPreview(this.shadowRoot,[CSS,DIAGRAM_STYLESHEET],`<div class="preview">
-      <div class="case-intro"><details>${projectSummary(this.english)}<p>${escape(this.getAttribute('description')||'')}</p></details><span class="development">${this.text('В разработке','In development')}</span></div>
+      <div class="case-intro"><details>${projectSummary(this.english)}<p>${escape(this.getAttribute('description')||'')}</p></details></div>
       ${projectHeading('trading',this.english)}
       <nav class="feature-map" role="tablist" aria-label="${this.text('Возможности торгового робота','Trading robot capabilities')}">${FEATURES.map(([glyph,ru,en,copyRu,copyEn],i)=>`<div class="feature-node"><button type="button" role="tab" id="robot-tab-${i}" data-feature="${i}" aria-controls="robot-panel"><span class="node-icon">${icon(glyph)}</span><strong>${this.text(ru,en)}</strong><small>${this.text(copyRu,copyEn)}</small></button><i class="node-wire"></i></div>`).join('')}</nav>
       <div class="bridge"><span>${icon('down')}</span></div>

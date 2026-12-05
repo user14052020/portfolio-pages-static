@@ -6,7 +6,7 @@ const context=vm.createContext({HTMLElement:class{attachShadow(){}},customElemen
 vm.runInContext(source
   .replace("import { ICONS } from './tm-icons.js';",read('project-previews/tm-icons.js').replace('export const ICONS','const ICONS'))
   .replace("import { renderPreview, stopPreviewLoading } from './preview-styles.js?v=2';",'const renderPreview=(root,urls,markup)=>{root.innerHTML=markup;};const stopPreviewLoading=()=>{};')
-  .replace("import { projectHeading, projectSummary, DIAGRAM_STYLESHEET } from './project-diagram.js?v=4';",require('./project-diagram-fixture.cjs'))
+  .replace("import { projectHeading, projectSummary, DIAGRAM_STYLESHEET } from './project-diagram.js?v=8';",require('./project-diagram-fixture.cjs'))
   .replaceAll('import.meta.url',"'https://example.com/project-previews/trading-robot.js'")+'\nthis.Preview=TradingRobotPreview;',context);
 const preview=new context.Preview();
 const attrs={locale:'ru',description:'Project <script>alert(1)</script>'};
@@ -18,7 +18,7 @@ preview.syncClock=()=>{};
 preview.render();
 assert.ok(preview.shadowRoot.innerHTML.includes('&lt;script&gt;'));
 assert.ok(!preview.shadowRoot.innerHTML.includes('<script>'));
-assert.ok(preview.shadowRoot.innerHTML.includes('В разработке'));
+assert.ok(!preview.shadowRoot.innerHTML.includes('В разработке'));
 assert.ok(preview.shadowRoot.innerHTML.includes('реальные заявки не отправляются'));
 assert.equal((preview.shadowRoot.innerHTML.match(/role="tab"/g)||[]).length,4);
 assert.ok(preview.shadowRoot.innerHTML.indexOf('Подробнее о проекте')<preview.shadowRoot.innerHTML.indexOf('class="feature-map"'));
@@ -51,7 +51,7 @@ assert.equal(preview.elapsed,9999);
 assert.equal(preview.wanted,false);
 for(const bad of [-1,4,NaN,1.5]){preview.select(bad);assert.equal(preview.feature,1);}
 attrs.locale='en';preview.render();
-assert.ok(preview.shadowRoot.innerHTML.includes('In development'));
+assert.ok(!preview.shadowRoot.innerHTML.includes('In development'));
 assert.ok(preview.shadowRoot.innerHTML.includes('no real orders are sent'));
 assert.ok(!/[А-Яа-яЁё]/.test(preview.shadowRoot.innerHTML));
 assert.ok(preview.connection().includes('One engine, two brokers'));
@@ -74,7 +74,7 @@ for(const file of ['data/projects.json','data/live-projects.json','api/v1/projec
   assert.equal(new Set(web.map(p=>p.sort_order)).size,web.length);
 }
 for(const file of ['index.html','404.html']){
-  const html=read(file);assert.ok(html.includes('trading-robot.js?v=1'));
+  const html=read(file);assert.ok(html.includes('trading-robot.js?v=2'));
   const entries=[...html.matchAll(/<script>self\.__next_f\.push\((.*?)\)<\/script>/gs)].map(m=>JSON.parse(m[1])).filter(v=>v[0]===1&&typeof v[1]==='string');
   const text=entries.map(v=>v[1]).join('');assert.ok(text.includes('trading-robot'));
   const lists=[];

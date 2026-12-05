@@ -15,3 +15,5 @@
   .project-article > :not(header, dental-crm-preview, calls-llm-preview, shifts-crm-preview, eicom-shop-preview, tm-electronics-preview, furniture-1c-preview, payments-1c-preview, receipts-1c-preview, contracts-1c-preview, party-1c-preview, trading-robot-preview):not(:has(dental-crm-preview, calls-llm-preview, shifts-crm-preview, eicom-shop-preview, tm-electronics-preview, furniture-1c-preview, payments-1c-preview, receipts-1c-preview, contracts-1c-preview, party-1c-preview, trading-robot-preview)) { padding-inline: 16px; }
   .project-content > :last-child { margin-inline: 16px; }
 }
+
+.project-article a:is([href="https://eicom.ru/"], [href="https://tmelectronics.ru/"], [href="https://imodern.ru/"], [href="https://vertical.ru/"], [href="https://primasoft.md/"]) { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; width: 160px; min-width: 160px; height: 44px; padding: 10px 14px; white-space: nowrap; font-size: 12px; line-height: 1.5; }

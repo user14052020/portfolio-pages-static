@@ -1,6 +1,6 @@
 import { ICONS } from './tm-icons.js';
 import { renderPreview, stopPreviewLoading } from './preview-styles.js?v=2';
-import { projectHeading, projectSummary, DIAGRAM_STYLESHEET } from './project-diagram.js?v=6';
+import { projectHeading, projectSummary, DIAGRAM_STYLESHEET } from './project-diagram.js?v=8';
 
 const CSS = new URL('./updater-1c.css?v=1', import.meta.url).href;
 const DURATION = 8000;
@@ -69,7 +69,7 @@ class Updater1cPreview extends HTMLElement {
   }
   render(){
     renderPreview(this.shadowRoot,[CSS,DIAGRAM_STYLESHEET],`<div class="preview">
-      <div class="case-intro"><details>${projectSummary(this.english)}<p>${esc(this.getAttribute('description')||'')}</p></details><a href="https://primasoft.md/" target="_blank" rel="noopener noreferrer">${this.text('Сайт клиента','Client website')}</a></div>
+      <div class="case-intro"><details>${projectSummary(this.english)}<p>${esc(this.getAttribute('description')||'')}</p></details><a href="https://primasoft.md/" target="_blank" rel="noopener noreferrer">${this.text('Открыть сайт','Visit website')}</a></div>
       ${projectHeading('updater',this.english)}
       <nav class="feature-map" role="tablist" aria-label="${this.text('Этапы обновления 1С','1C update stages')}">${STEPS.map(([glyph,ru,en,copyRu,copyEn],i)=>`<div class="feature-node"><button type="button" role="tab" id="updater-tab-${i}" data-step="${i}" aria-controls="updater-panel"><span class="node-icon">${icon(glyph)}</span><strong>${this.text(ru,en)}</strong><small>${this.text(copyRu,copyEn)}</small></button><i class="node-wire" aria-hidden="true"></i></div>`).join('')}</nav>
       <div class="bridge" aria-hidden="true"><span>${icon('down')}</span></div>

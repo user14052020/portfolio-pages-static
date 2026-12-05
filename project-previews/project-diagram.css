@@ -70,7 +70,7 @@
 .case-intro { margin-inline: var(--presentation-gutter); color: var(--project-title); }
 .case-intro .project-details-summary { color: var(--project-title); font-size: 13px; }
 .case-intro p { color: var(--project-text); }
-.case-intro a { color: var(--project-accent-ink); background: var(--project-accent); border: 0; border-radius: 4px; padding: 10px 14px; font-weight: 600; }
+.case-intro a { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 160px; min-width: 160px; height: 44px; min-height: 44px; flex: 0 0 160px; white-space: nowrap; font-size: 12px; line-height: 1.5; text-decoration: none; color: var(--project-accent-ink); background: var(--project-accent); border: 0; border-radius: 4px; padding: 10px 14px; font-weight: 600; }
 .case-intro a:hover { filter: brightness(1.08); }
 .case-intro a:focus-visible, .case-intro summary:focus-visible { outline: 2px solid var(--project-title); outline-offset: 4px; }
 .project-diagram-heading { margin-inline: var(--presentation-gutter); color: var(--project-title); --diagram-line: var(--project-divider); --diagram-ink: var(--project-title); }

@@ -11,7 +11,7 @@ const context = vm.createContext({ HTMLElement:class { attachShadow() {} set rol
 vm.runInContext(source.replace("import { ICONS } from './shifts-icons.js';",icons.replace('export const ICONS','const ICONS'))
   .replace("import './crm-agents.js?v=5';", '')
   .replace("import { renderPreview, stopPreviewLoading } from './preview-styles.js?v=2';", 'const renderPreview = (root, urls, markup) => { root.innerHTML = markup; }; const stopPreviewLoading = () => {};')
-  .replace("import { projectHeading, projectSummary, DIAGRAM_STYLESHEET } from './project-diagram.js?v=5';", require('./project-diagram-fixture.cjs'))
+  .replace("import { projectHeading, projectSummary, DIAGRAM_STYLESHEET } from './project-diagram.js?v=8';", require('./project-diagram-fixture.cjs'))
   .replaceAll('import.meta.url',"'https://example.com/project-previews/shifts-crm.js'")+'\nthis.Preview=ShiftsCrmPreview; this.matching=matching; this.csvCell=csvCell; this.esc=esc;',context);
 const preview = new context.Preview();
 const attrs={locale:'ru'};
@@ -94,7 +94,7 @@ assert.ok(hover.includes('color: var(--project-accent-ink, #fff)'));
 assert.ok(source.includes("shifts-crm.css?v=1"),'Invalidate the old pale hover stylesheet');
 for(const file of ['index.html','404.html']) {
   const html=read(file);
-  assert.ok(html.includes('src="/project-previews/shifts-crm.js?v=15"'));
+  assert.ok(html.includes('src="/project-previews/shifts-crm.js?v=16"'));
   const chunks=[...new Set(html.match(/app\/page-[a-f0-9]+\.js/g))];
   assert.equal(chunks.length,1);
   const chunk=read('_next/static/chunks/'+chunks[0]);
