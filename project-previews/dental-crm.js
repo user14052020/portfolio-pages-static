@@ -1,7 +1,7 @@
 import { ICONS } from './dental-icons.js';
 import './crm-agents.js?v=8';
 import { renderPreview, stopPreviewLoading } from './preview-styles.js?v=2';
-import { projectHeading, projectSummary, DIAGRAM_STYLESHEET } from './project-diagram.js?v=10';
+import { projectHeading, projectSummary, DIAGRAM_STYLESHEET } from './project-diagram.js?v=11';
 
 const STEP_MS = 6500;
 const STYLESHEET = new URL('./dental-crm.css', import.meta.url).href;

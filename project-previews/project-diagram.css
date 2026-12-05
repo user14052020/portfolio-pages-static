@@ -70,7 +70,7 @@
 .case-intro { margin-inline: var(--presentation-gutter); color: var(--project-title); }
 .case-intro .project-details-summary { color: var(--project-title); font-size: 13px; }
 .case-intro p { color: var(--project-text); }
-.case-intro a { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 160px; min-width: 160px; height: 44px; min-height: 44px; flex: 0 0 160px; white-space: nowrap; font-size: 12px; line-height: 1.5; text-decoration: none; color: var(--project-accent-ink); background: var(--project-accent); border: 0; border-radius: 4px; padding: 10px 14px; font-weight: 600; }
+.case-intro a { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 160px; min-width: 160px; height: 44px; min-height: 44px; flex: 0 0 auto; white-space: nowrap; font-size: 12px; line-height: 1.5; text-decoration: none; color: var(--project-accent-ink); background: var(--project-accent); border: 0; border-radius: 4px; padding: 10px 14px; font-weight: 600; }
 .case-intro a:hover { filter: brightness(1.08); }
 .case-intro a:focus-visible, .case-intro summary:focus-visible { outline: 2px solid var(--project-title); outline-offset: 4px; }
 .project-diagram-heading { margin-inline: var(--presentation-gutter); color: var(--project-title); --diagram-line: var(--project-divider); --diagram-ink: var(--project-title); }
@@ -107,3 +107,12 @@
 
 /* Keep the showcase footprint stable while scenes and story stages change. */
 .preview .workflow-stage { box-sizing:border-box; height:600px; min-height:600px; overflow:auto; overflow-anchor:none; scrollbar-width:thin; }
+
+/* Keep project actions on the disclosure row, including narrow layouts. */
+.preview .case-intro { display:grid; grid-template-columns:minmax(0,1fr) 160px; align-items:start; gap:12px; }
+.preview .case-intro > :is(details,.case-copy) { grid-column:1; grid-row:1; min-width:0; width:auto; max-width:none; }
+.preview .case-intro > a { grid-column:2; grid-row:1; justify-self:end; align-self:start; width:160px; min-width:160px; max-width:160px; height:44px; min-height:44px; max-height:44px; flex:none; }
+.preview .case-intro .project-details-summary { box-sizing:border-box; width:auto; min-height:44px; }
+.preview .case-intro > details[open],.preview .case-intro > .case-copy:has(details[open]) { grid-column:1 / -1; }
+.preview .case-intro details[open] > .project-details-summary { max-width:calc(100% - 172px); }
+.preview .case-intro a svg { width:14px; height:14px; flex:none; }

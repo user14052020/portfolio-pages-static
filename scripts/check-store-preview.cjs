@@ -69,3 +69,6 @@ for (const name of ['furniture-1c', 'eicom-shop', 'tm-electronics', 'updater-1c'
   assert.ok(source.includes('Открыть сайт'), `${name} uses the standard client website label`);
   assert.ok(!source.includes('Сайт клиента'), `${name} has no old client website label`);
 }
+
+assert.ok(diagramCss.includes('grid-template-columns:minmax(0,1fr) 160px'), 'Disclosure and project action stay on the same row');
+assert.ok(diagramCss.includes('max-height:44px; flex:none'), 'Action height cannot become a flex-column basis on mobile');

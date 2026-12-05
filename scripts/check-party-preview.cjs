@@ -9,7 +9,7 @@ const source = read('project-previews/party-1c.js');
 const context = vm.createContext({ HTMLElement: class { attachShadow() {} }, customElements: { get: () => true }, Intl, Date, requestAnimationFrame: () => 1 });
 vm.runInContext(source.replace("import { ICONS } from './tm-icons.js';", read('project-previews/tm-icons.js').replace('export const ICONS', 'const ICONS'))
   .replace("import { renderPreview, stopPreviewLoading } from './preview-styles.js?v=2';", 'const renderPreview = () => {}; const stopPreviewLoading = () => {};')
-  .replace("import { projectHeading, projectSummary, DIAGRAM_STYLESHEET } from './project-diagram.js?v=10';", require('./project-diagram-fixture.cjs'))
+  .replace("import { projectHeading, projectSummary, DIAGRAM_STYLESHEET } from './project-diagram.js?v=11';", require('./project-diagram-fixture.cjs'))
   .replace("new URL('./party-1c.css?v=2', import.meta.url).href", "'party-1c.css'")
   + '\nthis.Preview = Party1cPreview; this.lots = LOTS; this.docs = DOCUMENTS; this.allocate = allocate; this.balance = balance; this.crm = crmProjection; this.days = days; this.heading = projectHeading;', context);
 assert.equal(context.heading('party').match(/<svg /g).length, 4);
@@ -75,7 +75,7 @@ assert.ok(read('project-previews/party-1c.css').includes('prefers-reduced-motion
 const canonical = fs.readFileSync(path.resolve(root, '../apps/frontend/src/widgets/home-showcase/ui/HomeShowcase.tsx'), 'utf8');
 assert.ok(canonical.includes('project.slug === "partiya-1c"')); assert.ok(canonical.includes('<Party1cPreview locale={locale} description={projectDescription} />'));
 for (const file of ['index.html', '404.html']) {
-  const html = read(file); assert.ok(html.includes('src="/project-previews/party-1c.js?v=5"')); assert.ok(html.includes('party-host.css?v=1'));
+  const html = read(file); assert.ok(html.includes('src="/project-previews/party-1c.js?v=6"')); assert.ok(html.includes('party-host.css?v=1'));
   const chunkPath = [...new Set(html.match(/app\/page-[a-f0-9]+\.js/g))]; assert.equal(chunkPath.length, 1);
   const chunk = read('_next/static/chunks/' + chunkPath[0]);
   assert.equal(chunkPath[0], 'app/page-' + crypto.createHash('sha256').update(chunk).digest('hex').slice(0, 16) + '.js');

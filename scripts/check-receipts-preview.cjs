@@ -9,7 +9,7 @@ const source = read('project-previews/receipts-1c.js');
 const context = vm.createContext({ HTMLElement: class { attachShadow() {} }, customElements: { get: () => true }, Intl, Date, requestAnimationFrame: () => 1 });
 vm.runInContext(source.replace("import { ICONS } from './tm-icons.js';", read('project-previews/tm-icons.js').replace('export const ICONS', 'const ICONS'))
   .replace("import { renderPreview, stopPreviewLoading } from './preview-styles.js?v=2';", 'const renderPreview = () => {}; const stopPreviewLoading = () => {};')
-  .replace("import { projectHeading, projectSummary, DIAGRAM_STYLESHEET } from './project-diagram.js?v=10';", require('./project-diagram-fixture.cjs'))
+  .replace("import { projectHeading, projectSummary, DIAGRAM_STYLESHEET } from './project-diagram.js?v=11';", require('./project-diagram-fixture.cjs'))
   .replace("new URL('./receipts-1c.css?v=2', import.meta.url).href", "'receipts-1c.css'")
   + '\nthis.Preview = Receipts1cPreview; this.registers = REGISTERS; this.files = FILES; this.result = resultFor; this.heading = projectHeading;', context);
 assert.equal(context.heading('receipts').match(/<svg /g).length, 4);
@@ -73,7 +73,7 @@ assert.ok(canonical.includes('project.slug === "buh-self-employed-receipt"'));
 assert.ok(canonical.includes('<Receipts1cPreview locale={locale} description={projectDescription} />'));
 for (const file of ['index.html', '404.html']) {
   const html = read(file);
-  assert.ok(html.includes('src="/project-previews/receipts-1c.js?v=5"'));
+  assert.ok(html.includes('src="/project-previews/receipts-1c.js?v=6"'));
   assert.ok(html.includes('receipts-host.css?v=1'));
   const chunkPath = [...new Set(html.match(/app\/page-[a-f0-9]+\.js/g))];
   assert.equal(chunkPath.length, 1);
