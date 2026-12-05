@@ -27,10 +27,7 @@
  .preview [data-diagram="shifts"] h3::after { display:none; }
 }
 
-:host(shifts-crm-preview) .preview .project-story { grid-template-columns:repeat(6,minmax(170px,1fr)); overflow-x:auto; }
-.needs-panel { padding:28px; color:var(--project-title); background:var(--project-card-bg); border:1px solid var(--project-card-border); border-radius:12px; }
-.needs-panel h3 { margin:0 0 20px; font-size:24px; }
-.needs-panel li { margin:16px 0; line-height:1.6; }
+:host(shifts-crm-preview) .preview .project-story { grid-template-columns:repeat(5,minmax(170px,1fr)); overflow-x:auto; }
 
 .sheets-demo { color:#202124; background:#fff; border:1px solid #dadce0; border-radius:10px; overflow:hidden; font:13px Arial,sans-serif; }
 .sheets-header { display:flex; align-items:center; gap:14px; padding:16px; background:#f9fbfd; }
