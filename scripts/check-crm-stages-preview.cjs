@@ -56,6 +56,11 @@ for(const [name,className,project,agentIndex] of [['dental','DentalCrmPreview','
     preview.selectStory(5);assert.equal(preview.accessRole,'employee');
   }
   if(name==='shifts') {
+    preview.selectStory(0);
+    assert.equal(crm.hidden,true);
+    assert.equal(playback.hidden,true);
+    assert.ok(markup.includes('sheets-grid'));
+    assert.ok(markup.includes('Google Таблиц'));
     preview.selectStory(1);
     assert.equal(crm.hidden,true);
     assert.ok(markup.includes('Что требовалось клиенту'));

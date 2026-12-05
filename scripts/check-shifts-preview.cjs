@@ -99,7 +99,7 @@ assert.ok(hover.includes('color: var(--project-accent-ink, #fff)'));
 assert.ok(source.includes("shifts-crm.css?v=1"),'Invalidate the old pale hover stylesheet');
 for(const file of ['index.html','404.html']) {
   const html=read(file);
-  assert.ok(html.includes('src="/project-previews/shifts-crm.js?v=12"'));
+  assert.ok(html.includes('src="/project-previews/shifts-crm.js?v=13"'));
   const chunks=[...new Set(html.match(/app\/page-[a-f0-9]+\.js/g))];
   assert.equal(chunks.length,1);
   const chunk=read('_next/static/chunks/'+chunks[0]);

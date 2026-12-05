@@ -31,3 +31,27 @@
 .needs-panel { padding:28px; color:var(--project-title); background:var(--project-card-bg); border:1px solid var(--project-card-border); border-radius:12px; }
 .needs-panel h3 { margin:0 0 20px; font-size:24px; }
 .needs-panel li { margin:16px 0; line-height:1.6; }
+
+.sheets-demo { color:#202124; background:#fff; border:1px solid #dadce0; border-radius:10px; overflow:hidden; font:13px Arial,sans-serif; }
+.sheets-header { display:flex; align-items:center; gap:14px; padding:16px; background:#f9fbfd; }
+.sheets-logo { display:grid; place-items:center; width:36px; height:44px; color:white; background:#188038; border-radius:4px; flex-shrink:0; }
+.sheets-logo svg { width:24px; height:24px; }
+.sheets-header h3 { margin:0 0 8px; font-size:18px; font-weight:400; }
+.sheets-header small { margin-left:auto; color:#5f6368; }
+.sheets-header div>span { line-height:1.8; }
+.sheets-toolbar { margin:0 12px; padding:10px 12px; background:#edf2fa; border-radius:20px; color:#444746; }
+.sheets-formula { display:flex; align-items:center; gap:18px; padding:8px 12px; border-bottom:1px solid #c4c7c5; }
+.sheets-formula>span:first-child { width:60px; border-right:1px solid #dadce0; }
+.sheets-formula i { color:#80868b; }
+.sheets-scroll { overflow:auto; max-height:430px; }
+.sheets-scroll:focus-visible { outline:2px solid #1a73e8; outline-offset:-2px; }
+.sheets-grid { width:100%; min-width:1050px; border-collapse:collapse; table-layout:fixed; font:12px Arial,sans-serif; }
+.sheets-grid th,.sheets-grid td { height:30px; border:1px solid #e2e3e3; padding:6px 8px; text-align:left; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; box-sizing:border-box; }
+.sheets-grid th { background:#f8f9fa; color:#5f6368; text-align:center; font-weight:400; }
+.sheets-grid tr>:first-child { width:40px; }
+.sheets-grid tr>:nth-child(7),.sheets-grid tr>:nth-child(8) { width:210px; }
+.sheets-grid .sheet-heading { background:#d9ead3; font-weight:700; }
+.sheets-grid .sheet-selected { outline:2px solid #1a73e8; outline-offset:-2px; }
+.sheets-tabs { display:flex; align-items:center; gap:20px; padding:0 16px; background:#f9fbfd; border-top:1px solid #dadce0; min-height:44px; }
+.sheets-tabs strong { padding:14px; background:#d3e3fd; color:#174ea6; }
+.sheets-tabs>span:last-child { color:#5f6368; font-size:12px; }

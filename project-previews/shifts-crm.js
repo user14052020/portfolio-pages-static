@@ -4,7 +4,7 @@ import { renderPreview, stopPreviewLoading } from './preview-styles.js?v=2';
 import { projectHeading, projectSummary, DIAGRAM_STYLESHEET } from './project-diagram.js?v=5';
 
 const STYLESHEET = new URL('./shifts-crm.css?v=1', import.meta.url).href;
-const STAGES_STYLESHEET = new URL('./crm-stages.css?v=2', import.meta.url).href;
+const STAGES_STYLESHEET = new URL('./crm-stages.css?v=3', import.meta.url).href;
 const STEP_MS = 6500;
 const PAGES = [
   ['schedule', 'График бригады', 'Crew schedule', 'calendar'],
@@ -163,6 +163,18 @@ class ShiftsCrmPreview extends HTMLElement {
 
   agentSlide() { return `<crm-agent-workflow project="horecavent" locale="${this.english ? 'en' : 'ru'}"></crm-agent-workflow>`; }
 
+  sheetsSlide() {
+    const headings = [this.text('Дата', 'Date'), this.text('Время', 'Time'), this.text('Бригада', 'Crew'), this.text('Бригадир', 'Leader'), this.text('Напарник', 'Partner'), this.text('Объект / адрес', 'Site / address'), this.text('Работы', 'Work'), this.text('Часы', 'Hours')];
+    const rows = JOBS.map(job => [`${job.day}.09.2026`, job.time, `${this.text('Бригада', 'Crew')} ${job.crew}`, this.name(job.leader), this.name(job.partner), this.local(job.site), this.local(job.task), job.hours]);
+    return `<section class="sheets-demo" aria-label="${this.text('Имитация Google Таблиц: исходное общее расписание', 'Google Sheets simulation: original shared schedule')}">
+      <header class="sheets-header"><span class="sheets-logo">${icon('calendar')}</span><div><h3>${this.text('График работ · Сентябрь 2026', 'Work schedule · September 2026')}</h3><span>${this.text('Файл　Правка　Вид　Вставка　Формат　Данные　Инструменты', 'File　Edit　View　Insert　Format　Data　Tools')}</span></div><small>${this.text('Демонстрационный макет', 'Demo mockup')}</small></header>
+      <div class="sheets-toolbar" aria-hidden="true">↶　↷　▣　 |　100%　 |　Arial　 |　10　 |　<b>B</b>　<i>I</i>　 |　≡　▦</div>
+      <div class="sheets-formula"><span>A1</span><i>ƒx</i><span>${headings[0]}</span></div>
+      <div class="sheets-scroll" tabindex="0" role="region" aria-label="${this.text('Общая таблица графика работ', 'Shared work schedule spreadsheet')}"><table class="sheets-grid"><thead><tr><th></th>${headings.map((_,i)=>`<th scope="col">${String.fromCharCode(65+i)}</th>`).join('')}</tr></thead><tbody><tr><th scope="row">1</th>${headings.map((heading,i)=>`<td class="sheet-heading${i===0?' sheet-selected':''}">${heading}</td>`).join('')}</tr>${Array.from({length:12},(_,i)=>`<tr><th scope="row">${i+2}</th>${headings.map((_,j)=>`<td>${esc(rows[i]?.[j] ?? '')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+      <footer class="sheets-tabs"><span aria-hidden="true">＋　☰</span><strong>${this.text('Сентябрь', 'September')} ▾</strong><span>${this.text('Общий график всех бригад · ручное ведение', 'Shared schedule for all crews · maintained manually')}</span></footer>
+    </section>`;
+  }
+
   needSlide() {
     const needs = [
       this.text('Каждому сотруднику нужен свой график, задания и пояснения.', 'Each employee needed a personal schedule, tasks and instructions.'),
@@ -176,12 +188,12 @@ class ShiftsCrmPreview extends HTMLElement {
   renderStage() {
     const agent = this.shadowRoot?.querySelector?.('[data-agent-slide]');
     if (!agent) return;
-    const active = [1,3,4].includes(this.storyStage);
+    const active = [0,1,3,4].includes(this.storyStage);
     agent.hidden = !active;
     this.shadowRoot.querySelector('[data-crm-slide]').hidden = active;
     this.shadowRoot.querySelector('.playback').hidden = active;
     if (active && agent.dataset?.story !== String(this.storyStage)) {
-      agent.innerHTML = this.storyStage === 1 ? this.needSlide() : this.storyStage === 3 ? `<crm-agent-workflow project="horecavent" locale="${this.english ? 'en' : 'ru'}" view="storage"></crm-agent-workflow>` : this.agentSlide();
+      agent.innerHTML = this.storyStage === 0 ? this.sheetsSlide() : this.storyStage === 1 ? this.needSlide() : this.storyStage === 3 ? `<crm-agent-workflow project="horecavent" locale="${this.english ? 'en' : 'ru'}" view="storage"></crm-agent-workflow>` : this.agentSlide();
       if (agent.dataset) agent.dataset.story = String(this.storyStage);
     }
     if (!active) { agent.replaceChildren(); if (agent.dataset) delete agent.dataset.story; }
@@ -193,7 +205,7 @@ class ShiftsCrmPreview extends HTMLElement {
     if (!Number.isInteger(index) || index < 0 || index > 5) return;
     this.setPlaying(false);
     this.storyStage = index;
-    if ([1,3,4].includes(index)) { this.renderStage(); return; }
+    if ([0,1,3,4].includes(index)) { this.renderStage(); return; }
     this.accessRole = index === 5 ? 'employee' : 'manager';
     this.index = 0;
     this.elapsed = 0;
@@ -277,7 +289,7 @@ class ShiftsCrmPreview extends HTMLElement {
     this.elapsed = 0;
     if (manual) this.setPlaying(false);
     this.renderScene();
-    if ([1,3,4].includes(this.storyStage)) this.storyStage = this.accessRole === 'employee' ? 5 : 2;
+    if ([0,1,3,4].includes(this.storyStage)) this.storyStage = this.accessRole === 'employee' ? 5 : 2;
     this.renderStage();
   }
 
@@ -346,7 +358,7 @@ class ShiftsCrmPreview extends HTMLElement {
   }
 
   syncClock() {
-    const running=this.isConnected && ![1,3,4].includes(this.storyStage) && this.requestedPlay && this.visible && !document.hidden && !this.shadowRoot.querySelector('[data-preview-content][hidden]');
+    const running=this.isConnected && ![0,1,3,4].includes(this.storyStage) && this.requestedPlay && this.visible && !document.hidden && !this.shadowRoot.querySelector('[data-preview-content][hidden]');
     this.dataset.playing=String(running);
     if (running===this.running) return;
     this.running=running;
