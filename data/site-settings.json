@@ -59,13 +59,15 @@
       "сайты",
       "приложения",
       "анимацию",
-      "промо-видео"
+      "промо-видео",
+      "ИИ-агенты"
     ],
     "hero_title_rotating_items_en": [
       "websites",
       "apps",
       "animation",
-      "video"
+      "video",
+      "AI agents"
     ],
     "hero_title_rotating_interval_ms": 3600,
     "hero_title_rotating_animation_ms": 1600,
