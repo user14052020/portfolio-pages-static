@@ -1,11 +1,11 @@
 import { ICONS } from './dental-icons.js';
-import './crm-agents.js?v=2';
+import './crm-agents.js?v=3';
 import { renderPreview, stopPreviewLoading } from './preview-styles.js?v=2';
 import { projectHeading, projectSummary, DIAGRAM_STYLESHEET } from './project-diagram.js?v=5';
 
 const STEP_MS = 6500;
 const STYLESHEET = new URL('./dental-crm.css', import.meta.url).href;
-const STAGES_STYLESHEET = new URL('./crm-stages.css?v=1', import.meta.url).href;
+const STAGES_STYLESHEET = new URL('./crm-stages.css?v=2', import.meta.url).href;
 const PAGES = [
   { id: 'dashboard', icon: 'dashboard', name: ['Сводка', 'Overview'], hint: ['Метрики и финансы', 'Metrics and finances'], intro: ['Ключевые показатели лаборатории', 'Key laboratory metrics'] },
   { id: 'narads', icon: 'files', name: ['Наряды', 'Orders'], hint: ['Заказы и история статусов', 'Orders and status history'], intro: ['От поступления заказа до готовой работы', 'From a new order to a finished restoration'] },

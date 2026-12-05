@@ -271,7 +271,7 @@ the enclosing full-width project section, not just its inner article.
 ## CRM Agent Workflows
 
 Dental and HorecaVent show `crm-agent-workflow` only on a dedicated AI stage:
-before Production in Dental, and after Need in HorecaVent. Five clickable or
+before Production in Dental, and after the dedicated File server stage in HorecaVent. Five clickable or
 hoverable stages switch the main view; the regular CRM is hidden and paused
 while the AI stage is open. Leaving it disconnects the agent component and its
 timers. Four connected steps show input, draft preparation,
@@ -283,7 +283,7 @@ explicit confirmation. The examples never contact an AI service or send reports.
 
 Both projects list Ollama, Qwen3 and Open WebUI. Keep `crm-agents.js` and
 `crm-agents.css` synchronized with the canonical frontend assets. The two parent
-modules use versions 9 (Dental) and 10 (HorecaVent); the shared module and stylesheet use version 2.
+modules use versions 9 (Dental) and 11 (HorecaVent); the shared module uses version 3 and its stylesheet uses version 2.
 Both load `crm-stages.css?v=1` through the readiness gate and diagram helper
 version 5 with a five-column override; older diagram callers keep their defaults.
 Descriptions and technology lists must match the JSON APIs, detail pages and
@@ -315,3 +315,5 @@ and the canonical palette synchronized. The preview imports diagram helper
 version 4; existing imports remain compatible with version 3. Shared
 presentation CSS uses version 6 to retain full-width layout for the new element.
 Run `node scripts/check-trading-preview.cjs` with the other preview checks.
+
+HorecaVent has six stages: Google Sheets → Need → CRM → File server → AI agents → Result. Need describes the original requirements, including personal schedules, client approvals, file access and integrations with 1C and other services. The file server has a separate interactive access-role demo.

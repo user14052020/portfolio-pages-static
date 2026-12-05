@@ -198,3 +198,15 @@ for(const file of ['index.html','404.html']) {
   assert.equal(description,calls.description_ru,'The first project SSR and hydration descriptions match');
 }
 console.log('CRM agents: missing data, contradictions, resumed checks, manual approval, playback, localization and asset parity passed.');
+
+const storagePreview = new context.Preview();
+const storageAttrs = {project:'horecavent',locale:'ru'};
+storagePreview.getAttribute = key => storageAttrs[key] || null;
+storagePreview.shadowRoot = {innerHTML:'',querySelector:()=>null};
+storagePreview.update = () => {};
+storagePreview.render();
+assert.ok(!storagePreview.shadowRoot.innerHTML.includes('class="storage"'));
+storageAttrs.view = 'storage';
+storagePreview.render();
+assert.ok(storagePreview.shadowRoot.innerHTML.includes('class="storage"'));
+assert.ok(!storagePreview.shadowRoot.innerHTML.includes('class="agent-flow"'));

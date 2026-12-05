@@ -1,12 +1,12 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const root=path.resolve(__dirname,'..');
 const read=file=>fs.readFileSync(path.join(root,file),'utf8');
-for(const [name,className,project,agentIndex] of [['dental','DentalCrmPreview','dental',1],['shifts','ShiftsCrmPreview','horecavent',2]]){
+for(const [name,className,project,agentIndex] of [['dental','DentalCrmPreview','dental',1],['shifts','ShiftsCrmPreview','horecavent',4]]){
   const source=read(`project-previews/${name}-crm.js`);
   const context=vm.createContext({HTMLElement:class{attachShadow(){}},customElements:{get:()=>true},URL,Intl,atob,document:{hidden:false},cancelAnimationFrame:()=>{}});
   vm.runInContext(source
     .replace(`import { ICONS } from './${name}-icons.js';`,read(`project-previews/${name}-icons.js`).replace('export const ICONS','const ICONS'))
-    .replace("import './crm-agents.js?v=2';",'')
+    .replace("import './crm-agents.js?v=3';",'')
     .replace("import { renderPreview, stopPreviewLoading } from './preview-styles.js?v=2';",'const renderPreview=(root,urls,markup)=>{root.innerHTML=markup;};const stopPreviewLoading=()=>{};')
     .replace("import { projectHeading, projectSummary, DIAGRAM_STYLESHEET } from './project-diagram.js?v=5';",require('./project-diagram-fixture.cjs'))
     .replaceAll('import.meta.url',`'https://example.com/${name}-crm.js'`)+`\nthis.Preview=${className};`,context);
@@ -20,15 +20,15 @@ for(const [name,className,project,agentIndex] of [['dental','DentalCrmPreview','
   assert.ok(!preview.shadowRoot.innerHTML.includes('<crm-agent-workflow'),'No duplicated always-visible AI block');
   assert.ok(preview.shadowRoot.innerHTML.includes('data-agent-slide hidden'));
   const story=preview.projectStory();
-  assert.equal((story.match(/data-story="/g)||[]).length,5);
+  assert.equal((story.match(/data-story="/g)||[]).length,name==='shifts'?6:5);
   const stages=[...story.matchAll(/<button[^>]*data-story="(\d)"[^>]*>(.*?)<\/button>/gs)];
   assert.ok(stages[agentIndex][2].includes('ИИ-агенты'));
   if(name==='dental') assert.ok(stages[agentIndex+1][2].includes('Производство'));
-  else assert.ok(stages[agentIndex-1][2].includes('Потребность'));
+  else assert.ok(stages[agentIndex-1][2].includes('Файловый сервер'));
   let mounts=0,unmounts=0,markup='';
-  const agent={hidden:true,querySelector:()=>markup?{}:null,replaceChildren(){if(markup)unmounts++;markup='';},set innerHTML(value){markup=value;mounts++;}};
+  const agent={dataset:{},hidden:true,querySelector:()=>markup?{}:null,replaceChildren(){if(markup)unmounts++;markup='';},set innerHTML(value){markup=value;mounts++;}};
   const crm={hidden:false};const playback={hidden:false};const panel={setAttribute(){}};
-  const buttons=Array.from({length:5},(_,i)=>({dataset:{story:String(i)},attributes:{},setAttribute(key,value){this.attributes[key]=value;}}));
+  const buttons=Array.from({length:name==='shifts'?6:5},(_,i)=>({dataset:{story:String(i)},attributes:{},setAttribute(key,value){this.attributes[key]=value;}}));
   const nodes={'[data-agent-slide]':agent,'[data-crm-slide]':crm,'.playback':playback,'.workflow-stage':panel};
   preview.shadowRoot={querySelector:key=>nodes[key]||null,querySelectorAll:()=>buttons};
   preview.setPlaying=value=>{preview.requestedPlay=value;};
@@ -47,16 +47,27 @@ for(const [name,className,project,agentIndex] of [['dental','DentalCrmPreview','
   preview.isConnected=true;preview.visible=true;preview.dataset={};preview.requestedPlay=true;
   preview.syncClock();
   assert.equal(preview.running,false,'The hidden CRM cannot resume behind the agents');
-  preview.selectStory(name==='dental'?2:3);
+  preview.selectStory(2);
   assert.equal(agent.hidden,true);assert.equal(crm.hidden,false);
   assert.equal(markup,'');assert.equal(unmounts,1,'Leaving the stage disconnects agent timers and listeners');
   if(name==='dental') assert.equal(preview.index,2,'Production opens the production page');
   else {
     assert.equal(preview.accessRole,'manager');
-    preview.selectStory(4);assert.equal(preview.accessRole,'employee');
+    preview.selectStory(5);assert.equal(preview.accessRole,'employee');
+  }
+  if(name==='shifts') {
+    preview.selectStory(1);
+    assert.equal(crm.hidden,true);
+    assert.ok(markup.includes('Что требовалось клиенту'));
+    assert.ok(!markup.includes('<crm-agent-workflow'));
+    preview.selectStory(3);
+    assert.ok(markup.includes('view="storage"'));
+    assert.equal(playback.hidden,true);
+    preview.selectStory(4);
+    assert.ok(!markup.includes('view="storage"'));
   }
   const before=preview.storyStage;
-  for(const bad of [-1,5,NaN,1.5]){preview.selectStory(bad);assert.equal(preview.storyStage,before);}
+  for(const bad of [-1,name==='shifts'?6:5,NaN,1.5]){preview.selectStory(bad);assert.equal(preview.storyStage,before);}
   attrs.locale='en';assert.ok(preview.projectStory().includes('AI agents'));
   assert.ok(preview.agentSlide().includes('locale="en"'));
   assert.equal(source,fs.readFileSync(path.resolve(root,`../apps/frontend/public/project-previews/${name}-crm.js`),'utf8'));

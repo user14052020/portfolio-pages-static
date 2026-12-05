@@ -26,3 +26,8 @@
  .preview [data-diagram="shifts"] .diagram-branches { display:none; }
  .preview [data-diagram="shifts"] h3::after { display:none; }
 }
+
+:host(shifts-crm-preview) .preview .project-story { grid-template-columns:repeat(6,minmax(170px,1fr)); overflow-x:auto; }
+.needs-panel { padding:28px; color:var(--project-title); background:var(--project-card-bg); border:1px solid var(--project-card-border); border-radius:12px; }
+.needs-panel h3 { margin:0 0 20px; font-size:24px; }
+.needs-panel li { margin:16px 0; line-height:1.6; }
