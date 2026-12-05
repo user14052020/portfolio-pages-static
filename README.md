@@ -316,4 +316,4 @@ version 4; existing imports remain compatible with version 3. Shared
 presentation CSS uses version 6 to retain full-width layout for the new element.
 Run `node scripts/check-trading-preview.cjs` with the other preview checks.
 
-HorecaVent has six stages: Google Sheets → Need → CRM → File server → AI agents → Result. Need describes the original requirements, including personal schedules, client approvals, file access and integrations with 1C and other services. The file server has a separate interactive access-role demo.
+HorecaVent has five stages: Google Sheets → CRM → File server → Knowledge base → Tasks and reports. The knowledge base stage shows the RAG task preparation workflow separately from report processing. The file server has a separate interactive access-role demo.

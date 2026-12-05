@@ -147,14 +147,18 @@ class CrmAgentWorkflow extends HTMLElement {
   }
 
   render() {
+    if (this.getAttribute('view') === 'knowledge') {
+      renderPreview(this.shadowRoot, [STYLESHEET], `<section class="agents"><header class="agents-header"><h3>${this.text('От задания — к проверенному отчёту', 'From a task to a verified report')}</h3></header>${this.knowledgeFlow()}</section>`, this.english);
+      return;
+    }
     if (this.getAttribute('view') === 'storage') {
       renderPreview(this.shadowRoot, [STYLESHEET], `<section class="agents">${this.storageFlow()}</section>`, this.english);
       this.updateStorage();
       return;
     }
     renderPreview(this.shadowRoot, [STYLESHEET], `<section class="agents" aria-label="${this.text('ИИ-агенты', 'AI agents')}">
-      <header class="agents-header"><div><span class="eyebrow">${this.text('ИИ-агенты', 'AI agents')}</span><h3>${this.dental ? this.text('От заявки — к заданию зуботехника', 'From a request to a technician task') : this.text('От задания — к проверенному отчёту', 'From a task to a verified report')}</h3></div><span class="stack">Ollama + Qwen3 + Open WebUI</span></header>
-      ${this.knowledgeFlow()}
+      <header class="agents-header"><div><span class="eyebrow">${this.text('ИИ-агенты', 'AI agents')}</span><h3>${this.dental ? this.text('От заявки — к заданию зуботехника', 'From a request to a technician task') : this.text('Задания и отчёты', 'Tasks and reports')}</h3></div><span class="stack">Ollama + Qwen3 + Open WebUI</span></header>
+      ${this.dental ? this.knowledgeFlow() : ''}
       <ol class="agent-flow">${this.steps().map(([glyph,ru,en,titleRu,titleEn,copyRu,copyEn],index) => `<li><button type="button" class="agent-node" data-stage="${index}" aria-pressed="false"><span class="node-icon">${icon(glyph)}</span><span class="node-copy"><small>${this.text(ru,en)}</small><strong>${this.text(titleRu,titleEn)}</strong><span>${this.text(copyRu,copyEn)}</span></span></button>${index < 3 ? `<span class="wire" aria-hidden="true"><i></i>${icon('right')}</span>` : ''}</li>`).join('')}</ol>
       <div class="return-path"><span>${icon('left')}${this.dental ? this.text('Уточнения клиники → повторная проверка', 'Clinic clarifications → check again') : this.text('Исполнитель дополняет данные → повторная проверка', 'Technician adds evidence → check again')}</span><small>${this.text('Без повторной сборки черновика', 'No draft regeneration')}</small></div>
       <section class="workbench" aria-label="${this.text('Пример обработки', 'Processing example')}">
@@ -265,7 +269,7 @@ class CrmAgentWorkflow extends HTMLElement {
 
   syncClock() {
     const ready = this.shadowRoot.querySelector('[data-preview-content]');
-    const run = !!ready && !ready.hidden && this.wanted && this.getAttribute('view') !== 'storage' && this.visible && !document.hidden && this.isConnected && !(this.stage === 2 && this.issue) && this.stage < 3;
+    const run = !!ready && !ready.hidden && this.wanted && !['storage','knowledge'].includes(this.getAttribute('view')) && this.visible && !document.hidden && this.isConnected && !(this.stage === 2 && this.issue) && this.stage < 3;
     this.setAttribute('data-running', String(run));
     if (run === this.running) return;
     this.running = run;

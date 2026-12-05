@@ -1,12 +1,12 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const root=path.resolve(__dirname,'..');
 const read=file=>fs.readFileSync(path.join(root,file),'utf8');
-for(const [name,className,project,agentIndex] of [['dental','DentalCrmPreview','dental',1],['shifts','ShiftsCrmPreview','horecavent',3]]){
+for(const [name,className,project,agentIndex] of [['dental','DentalCrmPreview','dental',1],['shifts','ShiftsCrmPreview','horecavent',4]]){
   const source=read(`project-previews/${name}-crm.js`);
   const context=vm.createContext({HTMLElement:class{attachShadow(){}},customElements:{get:()=>true},URL,Intl,atob,document:{hidden:false},cancelAnimationFrame:()=>{}});
   vm.runInContext(source
     .replace(`import { ICONS } from './${name}-icons.js';`,read(`project-previews/${name}-icons.js`).replace('export const ICONS','const ICONS'))
-    .replace(/import '\.\/crm-agents\.js\?v=[34]';/,'')
+    .replace(/import '\.\/crm-agents\.js\?v=[345]';/,'')
     .replace("import { renderPreview, stopPreviewLoading } from './preview-styles.js?v=2';",'const renderPreview=(root,urls,markup)=>{root.innerHTML=markup;};const stopPreviewLoading=()=>{};')
     .replace("import { projectHeading, projectSummary, DIAGRAM_STYLESHEET } from './project-diagram.js?v=5';",require('./project-diagram-fixture.cjs'))
     .replaceAll('import.meta.url',`'https://example.com/${name}-crm.js'`)+`\nthis.Preview=${className};`,context);
@@ -24,7 +24,7 @@ for(const [name,className,project,agentIndex] of [['dental','DentalCrmPreview','
   const stages=[...story.matchAll(/<button[^>]*data-story="(\d)"[^>]*>(.*?)<\/button>/gs)];
   assert.ok(stages[agentIndex][2].includes('ИИ-агенты'));
   if(name==='dental') assert.ok(stages[agentIndex+1][2].includes('Производство'));
-  else assert.ok(stages[agentIndex-1][2].includes('Файловый сервер'));
+  else assert.ok(stages[agentIndex-1][2].includes('База знаний'));
   let mounts=0,unmounts=0,markup='';
   const agent={dataset:{},hidden:true,querySelector:()=>markup?{}:null,replaceChildren(){if(markup)unmounts++;markup='';},set innerHTML(value){markup=value;mounts++;}};
   const crm={hidden:false};const playback={hidden:false};const panel={setAttribute(){}};
@@ -53,7 +53,7 @@ for(const [name,className,project,agentIndex] of [['dental','DentalCrmPreview','
   if(name==='dental') assert.equal(preview.index,2,'Production opens the production page');
   else {
     assert.equal(preview.accessRole,'manager');
-    preview.selectStory(4);assert.equal(preview.accessRole,'employee');
+    assert.ok(!story.includes('Результат'));
   }
   if(name==='shifts') {
     preview.selectStory(0);
@@ -65,7 +65,9 @@ for(const [name,className,project,agentIndex] of [['dental','DentalCrmPreview','
     assert.ok(markup.includes('view="storage"'));
     assert.equal(playback.hidden,true);
     preview.selectStory(3);
-    assert.ok(!markup.includes('view="storage"'));
+    assert.ok(markup.includes('view="knowledge"'));
+    preview.selectStory(4);
+    assert.ok(!markup.includes('view="knowledge"'));
   }
   const before=preview.storyStage;
   for(const bad of [-1,5,NaN,1.5]){preview.selectStory(bad);assert.equal(preview.storyStage,before);}

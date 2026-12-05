@@ -1,5 +1,5 @@
 import { ICONS } from './shifts-icons.js';
-import './crm-agents.js?v=4';
+import './crm-agents.js?v=5';
 import { renderPreview, stopPreviewLoading } from './preview-styles.js?v=2';
 import { projectHeading, projectSummary, DIAGRAM_STYLESHEET } from './project-diagram.js?v=5';
 
@@ -154,8 +154,8 @@ class ShiftsCrmPreview extends HTMLElement {
       ['calendar', 'Было', 'Before', 'Google Таблицы', 'Google Sheets', 'Общее расписание сотрудников', 'Shared employee schedule'],
       ['calendar', 'Решение', 'Solution', 'CRM', 'CRM', 'Менеджер управляет расписанием и согласованием работ', 'Manager maintains the schedule and work approvals'],
       ['archive', 'Файловый сервер', 'File server', 'Материалы по объектам', 'Site materials', 'Файлы для работников и клиентов с разграничением доступа', 'Files for workers and clients with access control'],
-      ['search', 'ИИ-агенты', 'AI agents', 'Задания и отчёты', 'Tasks and reports', 'RAG, подготовка и проверка данных', 'RAG, drafting and data verification'],
-      ['user', 'Результат', 'Result', 'Связанная инфраструктура', 'Connected infrastructure', 'CRM, файлы, 1С и другие сервисы. Автоматизация убирает рутину.', 'CRM, files, 1C and other services. Automation reduces routine work.'],
+      ['search', 'База знаний', 'Knowledge base', 'Подготовка заданий', 'Task preparation', 'RAG · Open WebUI · Qwen3', 'RAG · Open WebUI · Qwen3'],
+      ['search', 'ИИ-агенты', 'AI agents', 'Задания и отчёты', 'Tasks and reports', 'Подготовка и проверка отчётов', 'Report drafting and verification'],
     ];
     return `<ol class="project-story" aria-label="${this.text('От общего расписания к личному доступу', 'From a shared schedule to individual access')}">${stages.map(([glyph,ru,en,titleRu,titleEn,copyRu,copyEn],index) => `<li class="story-item" data-story-step="${index}"><button type="button" class="story-step story-tab" id="shifts-story-${index}" data-story="${index}" aria-controls="shifts-stage-panel" aria-pressed="${this.storyStage === index}"><span class="story-icon">${icon(glyph)}</span><div><span class="story-label">${this.text(ru,en)}</span><strong>${this.text(titleRu,titleEn)}</strong><p>${this.text(copyRu,copyEn)}</p></div></button>${index < stages.length - 1 ? `<span class="story-connector" aria-hidden="true"><i></i>${icon('right')}</span>` : ''}</li>`).join('')}</ol>`;
   }
@@ -177,12 +177,12 @@ class ShiftsCrmPreview extends HTMLElement {
   renderStage() {
     const agent = this.shadowRoot?.querySelector?.('[data-agent-slide]');
     if (!agent) return;
-    const active = [0,2,3].includes(this.storyStage);
+    const active = [0,2,3,4].includes(this.storyStage);
     agent.hidden = !active;
     this.shadowRoot.querySelector('[data-crm-slide]').hidden = active;
     this.shadowRoot.querySelector('.playback').hidden = active;
     if (active && agent.dataset?.story !== String(this.storyStage)) {
-      agent.innerHTML = this.storyStage === 0 ? this.sheetsSlide() : this.storyStage === 2 ? `<crm-agent-workflow project="horecavent" locale="${this.english ? 'en' : 'ru'}" view="storage"></crm-agent-workflow>` : this.agentSlide();
+      agent.innerHTML = this.storyStage === 0 ? this.sheetsSlide() : this.storyStage === 2 ? `<crm-agent-workflow project="horecavent" locale="${this.english ? 'en' : 'ru'}" view="storage"></crm-agent-workflow>` : this.storyStage === 3 ? `<crm-agent-workflow project="horecavent" locale="${this.english ? 'en' : 'ru'}" view="knowledge"></crm-agent-workflow>` : this.agentSlide();
       if (agent.dataset) agent.dataset.story = String(this.storyStage);
     }
     if (!active) { agent.replaceChildren(); if (agent.dataset) delete agent.dataset.story; }
@@ -194,8 +194,8 @@ class ShiftsCrmPreview extends HTMLElement {
     if (!Number.isInteger(index) || index < 0 || index > 4) return;
     this.setPlaying(false);
     this.storyStage = index;
-    if ([0,2,3].includes(index)) { this.renderStage(); return; }
-    this.accessRole = index === 4 ? 'employee' : 'manager';
+    if ([0,2,3,4].includes(index)) { this.renderStage(); return; }
+    this.accessRole = 'manager';
     this.index = 0;
     this.elapsed = 0;
     this.render();
@@ -278,7 +278,7 @@ class ShiftsCrmPreview extends HTMLElement {
     this.elapsed = 0;
     if (manual) this.setPlaying(false);
     this.renderScene();
-    if ([0,2,3].includes(this.storyStage)) this.storyStage = this.accessRole === 'employee' ? 4 : 1;
+    if ([0,2,3,4].includes(this.storyStage)) this.storyStage = 1;
     this.renderStage();
   }
 
@@ -347,7 +347,7 @@ class ShiftsCrmPreview extends HTMLElement {
   }
 
   syncClock() {
-    const running=this.isConnected && ![0,2,3].includes(this.storyStage) && this.requestedPlay && this.visible && !document.hidden && !this.shadowRoot.querySelector('[data-preview-content][hidden]');
+    const running=this.isConnected && ![0,2,3,4].includes(this.storyStage) && this.requestedPlay && this.visible && !document.hidden && !this.shadowRoot.querySelector('[data-preview-content][hidden]');
     this.dataset.playing=String(running);
     if (running===this.running) return;
     this.running=running;

@@ -212,3 +212,13 @@ assert.ok(storagePreview.shadowRoot.innerHTML.includes('class="storage"'));
 assert.ok(!storagePreview.shadowRoot.innerHTML.includes('class="agent-flow"'));
 
 assert.ok(!storagePreview.shadowRoot.innerHTML.includes('agents-header'));
+
+storageAttrs.view = 'knowledge';
+storagePreview.render();
+assert.ok(storagePreview.shadowRoot.innerHTML.includes('Подготовка заданий · техническая схема RAG'));
+assert.ok(storagePreview.shadowRoot.innerHTML.includes('От задания — к проверенному отчёту'));
+assert.ok(!storagePreview.shadowRoot.innerHTML.includes('class="agent-flow"'));
+delete storageAttrs.view;
+storagePreview.render();
+assert.ok(!storagePreview.shadowRoot.innerHTML.includes('class="knowledge"'));
+assert.ok(!storagePreview.shadowRoot.innerHTML.includes('От задания — к проверенному отчёту'));
