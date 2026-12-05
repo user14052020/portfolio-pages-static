@@ -1,11 +1,11 @@
 import { ICONS } from './dental-icons.js';
-import './crm-agents.js?v=7';
+import './crm-agents.js?v=8';
 import { renderPreview, stopPreviewLoading } from './preview-styles.js?v=2';
 import { projectHeading, projectSummary, DIAGRAM_STYLESHEET } from './project-diagram.js?v=9';
 
 const STEP_MS = 6500;
 const STYLESHEET = new URL('./dental-crm.css', import.meta.url).href;
-const STAGES_STYLESHEET = new URL('./crm-stages.css?v=2', import.meta.url).href;
+const STAGES_STYLESHEET = new URL('./crm-stages.css?v=5', import.meta.url).href;
 const PAGES = [
   { id: 'dashboard', icon: 'dashboard', name: ['Сводка', 'Overview'], hint: ['Метрики и финансы', 'Metrics and finances'], intro: ['Ключевые показатели лаборатории', 'Key laboratory metrics'] },
   { id: 'narads', icon: 'files', name: ['Наряды', 'Orders'], hint: ['Заказы и история статусов', 'Orders and status history'], intro: ['От поступления заказа до готовой работы', 'From a new order to a finished restoration'] },
@@ -41,7 +41,7 @@ class DentalCrmPreview extends HTMLElement {
     this.requestedPlay = true;
     this.running = false;
     this.manualDetail = null;
-    this.storyStage = 4;
+    this.storyStage = 5;
     this.tick = this.tick.bind(this);
   }
 
@@ -108,7 +108,7 @@ class DentalCrmPreview extends HTMLElement {
           <div class="case-copy">${description[0] ? `<details>${projectSummary(this.english)}<p>${esc(description.join('\n\n'))}</p></details>` : ''}</div>
           <a class="demo-link" href="${esc(this.demoUrl())}" target="_blank" rel="noopener noreferrer">${this.text('Перейти к демо', 'Open demo')}${icon('external')}</a>
         </div>
-        ${projectHeading('dental', this.english, 5)}
+        ${projectHeading('dental', this.english, 6)}
         ${this.projectStory()}
         <div class="workflow-stage" id="dental-stage-panel" role="region">
         <div class="agent-slide" data-agent-slide hidden></div>
@@ -144,7 +144,8 @@ class DentalCrmPreview extends HTMLElement {
   projectStory() {
     const stages = [
       ['files', 'Заказ', 'Order', 'Наряд клиники', 'Clinic order', 'Конструкция, заказчик и срок', 'Restoration, client and deadline'],
-      ['report', 'ИИ-агенты', 'AI agents', 'Подготовка и проверка', 'Drafting and validation', 'RAG, черновик и уточнения', 'RAG, draft and clarification'],
+      ['search', 'База знаний', 'Knowledge base', 'Инструкция зуботехнику', 'Technician instructions', 'RAG · Open WebUI · Qwen3', 'RAG · Open WebUI · Qwen3'],
+      ['report', 'ИИ-агенты', 'AI agents', 'Подготовка и проверка', 'Drafting and validation', 'Черновик и уточнения', 'Draft and clarification'],
       ['briefcase', 'Производство', 'Production', 'Этапы работы', 'Production stages', 'Исполнители, сроки и материалы', 'Technicians, deadlines and materials'],
       ['users', 'Обновление', 'Updates', 'Чат-бот сотрудника', 'Staff chatbot', 'Изменение статуса прямо из чата', 'Job status updates directly from chat'],
       ['receipt', 'Контроль', 'Control', 'Оплаты и сводка', 'Payments and overview', 'Расчеты с клиниками и показатели лаборатории', 'Clinic balances and laboratory metrics'],
@@ -157,22 +158,25 @@ class DentalCrmPreview extends HTMLElement {
   renderStage() {
     const agent = this.shadowRoot?.querySelector?.('[data-agent-slide]');
     if (!agent) return;
-    const active = this.storyStage === 1;
+    const active = [1,2].includes(this.storyStage);
     agent.hidden = !active;
     this.shadowRoot.querySelector('[data-crm-slide]').hidden = active;
-    if (active && !agent.querySelector('crm-agent-workflow')) agent.innerHTML = this.agentSlide();
-    if (!active) agent.replaceChildren();
+    if (active && agent.dataset?.story !== String(this.storyStage)) {
+      agent.innerHTML = this.storyStage === 1 ? `<crm-agent-workflow project="dental" locale="${this.english ? 'en' : 'ru'}" view="knowledge"></crm-agent-workflow>` : this.agentSlide();
+      if (agent.dataset) agent.dataset.story = String(this.storyStage);
+    }
+    if (!active) { agent.replaceChildren(); if (agent.dataset) delete agent.dataset.story; }
     this.shadowRoot.querySelector('.workflow-stage').setAttribute('aria-labelledby', `dental-story-${this.storyStage}`);
     this.shadowRoot.querySelectorAll('[data-story]').forEach(button => button.setAttribute('aria-pressed', String(Number(button.dataset.story) === this.storyStage)));
   }
 
   selectStory(index) {
-    if (!Number.isInteger(index) || index < 0 || index > 4) return;
+    if (!Number.isInteger(index) || index < 0 || index > 5) return;
     this.setPlaying(false);
-    if (index !== 1) this.select([1,0,2,2,3][index], true);
+    if (![1,2].includes(index)) this.select([1,0,0,2,2,3][index], true);
     this.storyStage = index;
     this.renderStage();
-    if (index === 3) this.shadowRoot.querySelector('.workspace').insertAdjacentHTML('beforeend', `<div class="toast story-update" role="status">${icon('check')}${this.text('Сотрудник обновил этап через чат-бота', 'A technician updated the stage via chatbot')}</div>`);
+    if (index === 4) this.shadowRoot.querySelector('.workspace').insertAdjacentHTML('beforeend', `<div class="toast story-update" role="status">${icon('check')}${this.text('Сотрудник обновил этап через чат-бота', 'A technician updated the stage via chatbot')}</div>`);
   }
 
   title() {
@@ -271,7 +275,7 @@ class DentalCrmPreview extends HTMLElement {
 
   select(index, manual = false) {
     this.index = (index + PAGES.length) % PAGES.length;
-    this.storyStage = [4,0,2,4,2][this.index];
+    this.storyStage = [5,0,3,5,3][this.index];
     this.elapsed = 0;
     if (manual) this.setPlaying(false);
     this.renderScene();
@@ -308,7 +312,7 @@ class DentalCrmPreview extends HTMLElement {
     const stage = event.target.closest('.story-tab');
     if (stage && ['ArrowRight','ArrowLeft','Home','End'].includes(event.key)) {
       event.preventDefault();
-      const next = event.key === 'Home' ? 0 : event.key === 'End' ? 4 : (this.storyStage + (event.key === 'ArrowRight' ? 1 : 4)) % 5;
+      const next = event.key === 'Home' ? 0 : event.key === 'End' ? 5 : (this.storyStage + (event.key === 'ArrowRight' ? 1 : 5)) % 6;
       this.selectStory(next);
       this.shadowRoot.querySelectorAll('[data-story]')[next].focus();
       return;
@@ -365,7 +369,7 @@ class DentalCrmPreview extends HTMLElement {
   }
 
   syncClock() {
-    const running = this.isConnected && this.storyStage !== 1 && this.requestedPlay && this.visible && !document.hidden && !this.shadowRoot.querySelector('[data-preview-content][hidden]');
+    const running = this.isConnected && ![1,2].includes(this.storyStage) && this.requestedPlay && this.visible && !document.hidden && !this.shadowRoot.querySelector('[data-preview-content][hidden]');
     this.dataset.playing = String(running);
     if (running === this.running) return;
     this.running = running;

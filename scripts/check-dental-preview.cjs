@@ -20,7 +20,7 @@ const context = vm.createContext({
 });
 vm.runInContext(
   moduleSource.replace("import { ICONS } from './dental-icons.js';", icons.replace('export const ICONS', 'const ICONS'))
-    .replace("import './crm-agents.js?v=7';", '')
+    .replace("import './crm-agents.js?v=8';", '')
     .replace("import { renderPreview, stopPreviewLoading } from './preview-styles.js?v=2';", 'const renderPreview = (root, urls, markup) => { root.innerHTML = markup; }; const stopPreviewLoading = () => {};')
     .replace("import { projectHeading, projectSummary, DIAGRAM_STYLESHEET } from './project-diagram.js?v=9';", require('./project-diagram-fixture.cjs'))
     .replaceAll('import.meta.url', "'https://example.com/project-previews/dental-crm.js'")
@@ -46,13 +46,13 @@ assert.ok(preview.orderRows().includes('class="empty-row" hidden'));
 assert.ok(preview.detail(1).includes('DL-1047'));
 assert.ok(preview.detail(1).includes('aria-hidden="true" inert'));
 const story = preview.projectStory();
-assert.equal((story.match(/data-story-step=/g) || []).length, 5);
-assert.equal((story.match(/class="story-connector"/g) || []).length, 4);
+assert.equal((story.match(/data-story-step=/g) || []).length, 6);
+assert.equal((story.match(/class="story-connector"/g) || []).length, 5);
 assert.ok(story.includes('<ol class="project-story"'));
 for (const text of ['Наряд клиники', 'Этапы работы', 'Чат-бот сотрудника', 'Оплаты и сводка']) {
   assert.ok(story.includes(text));
 }
-assert.equal((story.match(/data-story="/g)||[]).length,5);
+assert.equal((story.match(/data-story="/g)||[]).length,6);
 assert.ok(story.indexOf('ИИ-агенты')<story.indexOf('Производство'));
 preview.shadowRoot = { innerHTML: '' };
 preview.renderScene = () => {};
@@ -87,7 +87,7 @@ assert.ok(moduleSource.includes('disconnectedCallback()'));
 for (const file of ['index.html', '404.html']) {
   const html = read(file);
   assert.equal((html.match(/<calls-llm-preview\b/g) || []).length, 1, 'The first project is Calls');
-  assert.ok(html.includes('src="/project-previews/dental-crm.js?v=12"'));
+  assert.ok(html.includes('src="/project-previews/dental-crm.js?v=13"'));
   assert.ok(html.includes('href="/project-previews/dental-host.css?v=2"'));
   const chunks = [...new Set(html.match(/app\/page-[a-f0-9]+\.js/g))];
   assert.equal(chunks.length, 1);

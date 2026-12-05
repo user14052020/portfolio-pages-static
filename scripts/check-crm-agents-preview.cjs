@@ -251,3 +251,13 @@ context.document.hidden=true;rag.syncClock();
 assert.equal(rag.running,false,'Knowledge animation stops in a hidden tab');
 context.document.hidden=false;rag.visible=false;rag.syncClock();
 assert.equal(rag.running,false,'Knowledge animation stops outside the viewport');
+
+storageAttrs.project='dental'; storageAttrs.view='knowledge';
+storagePreview.render();
+assert.ok(storagePreview.shadowRoot.innerHTML.includes('Наряд DL-1052 · Этап: моделирование'));
+assert.ok(storagePreview.shadowRoot.innerHTML.includes('регламент лаборатории § 2.1'));
+assert.ok(!storagePreview.shadowRoot.innerHTML.includes('HV-204'));
+assert.ok(!storagePreview.shadowRoot.innerHTML.includes('class="agent-flow"'));
+delete storageAttrs.view; storagePreview.render();
+assert.ok(!storagePreview.shadowRoot.innerHTML.includes('class="knowledge"'));
+assert.ok(storagePreview.shadowRoot.innerHTML.includes('class="agent-flow"'));
