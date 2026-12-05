@@ -148,7 +148,7 @@ class CrmAgentWorkflow extends HTMLElement {
 
   render() {
     if (this.getAttribute('view') === 'storage') {
-      renderPreview(this.shadowRoot, [STYLESHEET], `<section class="agents"><header class="agents-header"><h3>${this.text('Файловый сервер', 'File server')}</h3></header>${this.storageFlow()}</section>`, this.english);
+      renderPreview(this.shadowRoot, [STYLESHEET], `<section class="agents">${this.storageFlow()}</section>`, this.english);
       this.updateStorage();
       return;
     }

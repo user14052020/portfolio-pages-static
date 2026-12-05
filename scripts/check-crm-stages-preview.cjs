@@ -6,7 +6,7 @@ for(const [name,className,project,agentIndex] of [['dental','DentalCrmPreview','
   const context=vm.createContext({HTMLElement:class{attachShadow(){}},customElements:{get:()=>true},URL,Intl,atob,document:{hidden:false},cancelAnimationFrame:()=>{}});
   vm.runInContext(source
     .replace(`import { ICONS } from './${name}-icons.js';`,read(`project-previews/${name}-icons.js`).replace('export const ICONS','const ICONS'))
-    .replace("import './crm-agents.js?v=3';",'')
+    .replace(/import '\.\/crm-agents\.js\?v=[34]';/,'')
     .replace("import { renderPreview, stopPreviewLoading } from './preview-styles.js?v=2';",'const renderPreview=(root,urls,markup)=>{root.innerHTML=markup;};const stopPreviewLoading=()=>{};')
     .replace("import { projectHeading, projectSummary, DIAGRAM_STYLESHEET } from './project-diagram.js?v=5';",require('./project-diagram-fixture.cjs'))
     .replaceAll('import.meta.url',`'https://example.com/${name}-crm.js'`)+`\nthis.Preview=${className};`,context);

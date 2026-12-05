@@ -1,5 +1,5 @@
 import { ICONS } from './shifts-icons.js';
-import './crm-agents.js?v=3';
+import './crm-agents.js?v=4';
 import { renderPreview, stopPreviewLoading } from './preview-styles.js?v=2';
 import { projectHeading, projectSummary, DIAGRAM_STYLESHEET } from './project-diagram.js?v=5';
 

@@ -210,3 +210,5 @@ storageAttrs.view = 'storage';
 storagePreview.render();
 assert.ok(storagePreview.shadowRoot.innerHTML.includes('class="storage"'));
 assert.ok(!storagePreview.shadowRoot.innerHTML.includes('class="agent-flow"'));
+
+assert.ok(!storagePreview.shadowRoot.innerHTML.includes('agents-header'));
