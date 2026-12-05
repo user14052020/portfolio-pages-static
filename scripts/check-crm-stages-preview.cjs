@@ -6,7 +6,7 @@ for(const [name,className,project,agentIndex] of [['dental','DentalCrmPreview','
   const context=vm.createContext({HTMLElement:class{attachShadow(){}},customElements:{get:()=>true},URL,Intl,atob,document:{hidden:false},cancelAnimationFrame:()=>{}});
   vm.runInContext(source
     .replace(`import { ICONS } from './${name}-icons.js';`,read(`project-previews/${name}-icons.js`).replace('export const ICONS','const ICONS'))
-    .replace(/import '\.\/crm-agents\.js\?v=[345]';/,'')
+    .replace(/import '\.\/crm-agents\.js\?v=6';/,'')
     .replace("import { renderPreview, stopPreviewLoading } from './preview-styles.js?v=2';",'const renderPreview=(root,urls,markup)=>{root.innerHTML=markup;};const stopPreviewLoading=()=>{};')
     .replace("import { projectHeading, projectSummary, DIAGRAM_STYLESHEET } from './project-diagram.js?v=8';",require('./project-diagram-fixture.cjs'))
     .replaceAll('import.meta.url',`'https://example.com/${name}-crm.js'`)+`\nthis.Preview=${className};`,context);
@@ -82,3 +82,6 @@ assert.ok(css.includes('[hidden] { display:none!important; }'));
 assert.ok(css.includes('overflow-x:auto'),'Five stages remain readable on small viewports');
 assert.ok(css.includes('grid-template-columns:repeat(5,minmax(0,1fr))'));
 console.log('CRM stages: AI placement, conditional slides, mount cleanup, paused background playback, roles and localization passed.');
+
+const agentImport = name => read(`project-previews/${name}-crm.js`).match(/import '(.*crm-agents\.js\?v=\d+)';/)[1];
+assert.equal(agentImport('dental'), agentImport('shifts'), 'Shared custom element must load one version regardless of project load order');

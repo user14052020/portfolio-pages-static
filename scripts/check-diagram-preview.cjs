@@ -46,7 +46,7 @@ assert.ok(css.includes('border-top: 1px solid var(--diagram-line)'));
 for (const profile of Object.keys(profiles)) assert.ok(css.includes(`@container ${profile} (`));
 for (const file of ['index.html', '404.html']) {
   for (const [module] of Object.values(profiles)) {
-    const version = module === 'shifts-crm' ? 16 : module === 'dental-crm' ? 10 : module === 'eicom-shop' ? 7 : 8;
+    const version = module === 'shifts-crm' ? 17 : module === 'dental-crm' ? 11 : module === 'eicom-shop' ? 7 : 8;
     assert.ok(read(file).includes(`src="/project-previews/${module}.js?v=${version}"`));
   }
 }
