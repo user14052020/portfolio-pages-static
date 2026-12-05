@@ -3,7 +3,7 @@ import { CONTRACT_ICONS } from './contracts-icons.js';
 import { renderPreview, stopPreviewLoading } from './preview-styles.js?v=2';
 import { projectHeading, projectSummary, DIAGRAM_STYLESHEET } from './project-diagram.js?v=10';
 
-const CSS = new URL('./contracts-1c.css?v=1', import.meta.url).href;
+const CSS = new URL('./contracts-1c.css?v=2', import.meta.url).href;
 const DURATION = 12000;
 const FEATURES = [
   ['editor', 'Табличный редактор', 'Tabular editor', 'layout', 'Вместо типового текста', 'Beyond plain text'],

@@ -10,7 +10,7 @@ const context = vm.createContext({ HTMLElement: class { attachShadow() {} }, cus
 vm.runInContext(source.replace("import { ICONS } from './tm-icons.js';", read('project-previews/tm-icons.js').replace('export const ICONS', 'const ICONS'))
   .replace("import { renderPreview, stopPreviewLoading } from './preview-styles.js?v=2';", 'const renderPreview = () => {}; const stopPreviewLoading = () => {};')
   .replace("import { projectHeading, projectSummary, DIAGRAM_STYLESHEET } from './project-diagram.js?v=10';", require('./project-diagram-fixture.cjs'))
-  .replace("new URL('./payments-1c.css?v=1', import.meta.url).href", "'payments-1c.css'")
+  .replace("new URL('./payments-1c.css?v=2', import.meta.url).href", "'payments-1c.css'")
   + '\nthis.Preview = Payments1cPreview; this.payments = PAYMENTS; this.rules = RULES; this.result = resultFor; this.heading = projectHeading;', context);
 assert.equal(context.heading('payments').match(/<svg /g).length, 4);
 assert.deepEqual(Array.from(context.payments, payment => context.result(payment).status), ['done', 'done', 'done', 'skipped', 'protected']);
@@ -63,7 +63,7 @@ for (const file of ['payments-1c.js', 'payments-1c.css', 'payments-host.css']) {
 assert.ok(read('project-previews/payments-1c.css').includes('prefers-reduced-motion'));
 for (const file of ['index.html', '404.html']) {
   const html = read(file);
-  assert.ok(html.includes('src="/project-previews/payments-1c.js?v=4"'));
+  assert.ok(html.includes('src="/project-previews/payments-1c.js?v=5"'));
   assert.equal((html.match(/<payments-1c-preview /g) || []).length, 1);
   const chunkPath = [...new Set(html.match(/app\/page-[a-f0-9]+\.js/g))];
   assert.equal(chunkPath.length, 1);

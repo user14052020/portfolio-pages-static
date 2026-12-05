@@ -45,7 +45,7 @@ for(const file of ['data/projects.json','data/live-projects.json','api/v1/projec
   for(const p of web)assert.deepEqual(JSON.parse(read(`api/v1/projects/${p.slug}/index.html`)),p);
 }
 for(const file of ['index.html','404.html']){
-  const html=read(file);assert.ok(html.includes('data-project="calls"'));assert.ok(html.includes('<calls-llm-preview'));assert.ok(html.includes('updater-1c.js?v=4'));
+  const html=read(file);assert.ok(html.includes('data-project="calls"'));assert.ok(html.includes('<calls-llm-preview'));assert.ok(html.includes('updater-1c.js?v=5'));
   assert.ok(html.includes('>C#</span>'));assert.ok(html.includes('>C++</span>'));
   const entries=[...html.matchAll(/<script>self\.__next_f\.push\((.*?)\)<\/script>/gs)].map(m=>JSON.parse(m[1])).filter(v=>v[0]===1&&typeof v[1]==='string');
   const lists=[],settings=[];

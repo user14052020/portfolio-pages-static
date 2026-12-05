@@ -25,7 +25,7 @@ button:focus-visible,select:focus-visible,summary:focus-visible { outline:2px so
 .app-header>span { font-size:14px; color:#567361; }
 .app-header label { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-left:auto; font-size:14px; }
 select { max-width:100%; padding:7px; border:1px solid #b5cbbb; border-radius:4px; background:#fff; color:#263d33; font-size:14px; }
-.scene { display:grid; grid-template-columns:minmax(0,1fr) 230px; gap:30px; min-height:440px; padding:30px 24px; }
+.scene { display:grid; grid-template-columns:minmax(0,1fr) 230px; gap:30px; height:440px; min-height:0; box-sizing:border-box; overflow:auto; scrollbar-width:thin; padding:30px 24px; }
 .stage-content { min-width:0; }
 h3 { font-size:20px; line-height:1.5; margin:0 0 24px; }
 .process { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:28px; margin:0 0 28px; padding:0; list-style:none; }
@@ -71,7 +71,7 @@ th { font-weight:500; color:#567361; } tr.selected { background:#e9f6ec; color:#
  [data-diagram="updater"] { --diagram-columns:2; --diagram-gap:14px; } [data-diagram="updater"] .diagram-branches>span:nth-child(n+3) { display:none; } [data-diagram="updater"] .diagram-branches>span:nth-child(2)::before { right:50%; }
  .node-wire,.bridge::before { display:none; } .bridge { margin:0; border:0; height:32px; } .bridge span { top:6px; }
  .app-header,.scene,.app-footer { padding-inline:16px; } .app-header label { width:100%; margin-left:0; } h3 { font-size:18px; }
- .scene { min-height:650px; } .process { grid-template-columns:1fr; gap:10px; } .process li { display:grid; grid-template-columns:36px minmax(0,1fr); align-items:center; gap:5px 12px; padding:10px 0; } .process-icon { grid-row:span 2; } .process li>i { display:none; }
+ .scene { height:450px; min-height:0; box-sizing:border-box; overflow:auto; scrollbar-width:thin; } .process { grid-template-columns:1fr; gap:10px; } .process li { display:grid; grid-template-columns:36px minmax(0,1fr); align-items:center; gap:5px 12px; padding:10px 0; } .process-icon { grid-row:span 2; } .process li>i { display:none; }
  .journal { display:grid; grid-template-columns:1fr 1fr; } .journal h4,.journal p { grid-column:1/-1; } .notice { font-size:14px; }
 }
 @media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none!important; transition:none!important; } }

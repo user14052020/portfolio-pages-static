@@ -2,7 +2,7 @@ import { ICONS } from './tm-icons.js';
 import { renderPreview, stopPreviewLoading } from './preview-styles.js?v=2';
 import { projectHeading, projectSummary, DIAGRAM_STYLESHEET } from './project-diagram.js?v=10';
 
-const CSS = new URL('./updater-1c.css?v=1', import.meta.url).href;
+const CSS = new URL('./updater-1c.css?v=2', import.meta.url).href;
 const DURATION = 8000;
 const STEPS = [
   ['shield', 'Проверка доступа', 'Access checks', 'Поддержка, пароль и сеансы', 'Support, password and sessions'],
